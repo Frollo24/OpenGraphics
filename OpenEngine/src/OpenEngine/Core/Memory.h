@@ -115,6 +115,7 @@ namespace OpenGraphics
         {
             DecreaseRefCount();
             m_Pointer = nullptr;
+            m_RefCount = nullptr;
             return *this;
         }
 
@@ -123,6 +124,7 @@ namespace OpenGraphics
             DecreaseRefCount();
             m_Pointer = other.m_Pointer;
             m_RefCount = other.m_RefCount;
+            m_OwnsRefCount = other.m_OwnsRefCount;
             IncreaseRefCount();
             return *this;
         }

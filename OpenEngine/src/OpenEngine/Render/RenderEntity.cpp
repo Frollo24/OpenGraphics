@@ -68,7 +68,7 @@ namespace OpenGraphics
         delete m_VertexArray;
         m_VertexArray = nullptr;
 
-        if (!m_IndexBuffer)
+        if (m_IndexBuffer)
         {
             delete m_IndexBuffer;
             m_IndexBuffer = nullptr;
