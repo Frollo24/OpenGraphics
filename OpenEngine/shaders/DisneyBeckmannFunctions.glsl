@@ -78,7 +78,7 @@ vec3 PointLightDisneyBeckmannWorld(PointLight pointLight, DisneyBeckmannSurfaceD
     float distanceAttenuation = 1.0 / max(dist * dist, 0.0001);
     // Epic Games windowing falloff to get the lights to reach zero radiance at radius distance
     float smoothFactor = max(1.0 - pow(dist / pointLight.radius, 4.0), 0.0);
-    distanceAttenuation *= smoothFactor;
+    distanceAttenuation *= smoothFactor * smoothFactor;
 
     Light light;
     light.color = pointLight.color;
@@ -98,7 +98,7 @@ vec3 SpotLightDisneyBeckmannWorld(SpotLight spotLight, DisneyBeckmannSurfaceData
     float distanceAttenuation = 1.0 / max(dist * dist, 0.0001);
     // Epic Games windowing falloff to get the lights to reach zero radiance at radius distance
     float smoothFactor = max(1.0 - pow(dist / spotLight.radius, 4.0), 0.0);
-    distanceAttenuation *= smoothFactor;
+    distanceAttenuation *= smoothFactor * smoothFactor;
 
     float theta = dot(lightDirection, -spotLight.direction);
     // We invert the substraction because the cosine function (i.e. the dot product) goes

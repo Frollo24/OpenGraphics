@@ -37,7 +37,7 @@ vec3 LightDisneyEpicWorld(Light light, DisneyEpicSurfaceData surface, vec3 world
 
     // PBR parameters
     float D = DistributionGGX(NdotH, roughness);
-    float G = GeometrySmith(NdotV, NdotL, roughness);
+    float G = GeometrySmith(NdotV, NdotL, perceptualRoughness);
     vec3 F = FresnelSchlick(HdotV, F0);
 
     // Diffuse component
@@ -76,7 +76,7 @@ vec3 PointLightDisneyEpicWorld(PointLight pointLight, DisneyEpicSurfaceData surf
     float distanceAttenuation = 1.0 / max(dist * dist, 0.0001);
     // Epic Games windowing falloff to get the lights to reach zero radiance at radius distance
     float smoothFactor = max(1.0 - pow(dist / pointLight.radius, 4.0), 0.0);
-    distanceAttenuation *= smoothFactor;
+    distanceAttenuation *= smoothFactor * smoothFactor;
 
     Light light;
     light.color = pointLight.color;
@@ -96,7 +96,7 @@ vec3 SpotLightDisneyEpicWorld(SpotLight spotLight, DisneyEpicSurfaceData surface
     float distanceAttenuation = 1.0 / max(dist * dist, 0.0001);
     // Epic Games windowing falloff to get the lights to reach zero radiance at radius distance
     float smoothFactor = max(1.0 - pow(dist / spotLight.radius, 4.0), 0.0);
-    distanceAttenuation *= smoothFactor;
+    distanceAttenuation *= smoothFactor * smoothFactor;
 
     float theta = dot(lightDirection, -spotLight.direction);
     // We invert the substraction because the cosine function (i.e. the dot product) goes

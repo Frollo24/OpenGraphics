@@ -64,8 +64,8 @@ float SchlickGGX(float NdotV, float k) {
 }
 
 // Smith's Method
-float GeometrySmith(float NdotV, float NdotL, float roughness) {
-    float r = roughness + 1.0;
+float GeometrySmith(float NdotV, float NdotL, float perceptualRoughness) {
+    float r = perceptualRoughness + 1.0;
     float k = (r * r) / 8.0;
     float ggx1 = SchlickGGX(NdotV, k);
     float ggx2 = SchlickGGX(NdotL, k);
