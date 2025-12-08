@@ -46,10 +46,13 @@ target_link_libraries(${TARGET} PUBLIC
     assimp
 )
 
-add_custom_command(TARGET OpenEngine POST_BUILD
+# Checked on every build (POST_BUILD would only run when OpenEngine is linked again), but only changed files are copied
+add_custom_target(OpenEngineShaders
         COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
         "${CMAKE_SOURCE_DIR}/OpenEngine/shaders/"
-        "${CMAKE_BINARY_DIR}/OpenEngine/shaders/")
+        "${CMAKE_BINARY_DIR}/OpenEngine/shaders/"
+        COMMENT "Updating OpenEngine shader library")
+add_dependencies(${TARGET} OpenEngineShaders)
 
 add_custom_command(TARGET OpenEngine POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different

@@ -10,7 +10,8 @@ namespace OpenGraphics
 {
     enum class UBOBindingIndex
     {
-        LightData,
+        LightsData,
+        CameraData,
         COUNT
     };
 
@@ -33,7 +34,7 @@ namespace OpenGraphics
         static const Ref<Texture>& GetBlackTexture();
         static const Ref<Texture>& GetWhiteTexture();
 
-        // NOTE: Some of this pipelines are dependent on the assigned gameobject
+        // NOTE: Some of these pipelines are dependent on the assigned gameobject
         static const Pipeline& GetGameObjectsPipeline();
         static const Pipeline& GetSkyboxPipeline();
         static const Pipeline& GetGizmosPipeline();

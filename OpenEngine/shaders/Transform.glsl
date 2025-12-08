@@ -1,10 +1,10 @@
 #version 460 core
 
+#include "Camera.glsl"
+
 uniform mat4 u_Model;
 uniform mat4 u_ModelView;
 uniform mat4 u_ModelViewProj;
-uniform mat4 u_View;
-uniform mat4 u_ViewProj;
 uniform mat4 u_Normal;
 uniform mat4 u_NormalView;
 uniform mat4 u_NormalViewProj;

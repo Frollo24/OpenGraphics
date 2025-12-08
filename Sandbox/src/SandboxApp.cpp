@@ -84,18 +84,28 @@ public:
         starMaterial.SetFloat("_Roughness", 0.25f);
         starRenderComponent->SetModel(starModel);
 
-        const auto lightGameObject = new GameObject(Vector3D(4.0f, 1.0f, 2.5f));
-        const auto lightComponent = lightGameObject->AddComponent<LightComponent>();
+        const auto dirLightGameObject = new GameObject(Vector3D(4.0f, 1.0f, 2.5f));
+        const auto dirLightComponent = dirLightGameObject->AddComponent<LightComponent>();
 
-        auto lightData = lightComponent->GetLightData();
-        lightData.Intensity = 40.0f;
-        lightData.Type = LightType::Point;
-        lightData.Unit = PhotometricUnit::Candela;
-        lightComponent->SetLightData(lightData);
+        auto dirLightData = dirLightComponent->GetLightData();
+        dirLightData.Intensity = 5.0f;
+        dirLightData.Type = LightType::Directional;
+        dirLightData.Unit = PhotometricUnit::Lux;
+        dirLightComponent->SetLightData(dirLightData);
+
+        const auto pointLightGameObject = new GameObject(Vector3D(4.0f, 1.0f, 2.5f));
+        const auto pointLightComponent = pointLightGameObject->AddComponent<LightComponent>();
+
+        auto pointLightData = pointLightComponent->GetLightData();
+        pointLightData.Intensity = 40.0f;
+        pointLightData.Type = LightType::Point;
+        pointLightData.Unit = PhotometricUnit::Candela;
+        pointLightComponent->SetLightData(pointLightData);
 
         m_Scene->AddGameObject(m_SphereGameObject);
         m_Scene->AddGameObject(starGameObject);
-        m_Scene->AddGameObject(lightGameObject);
+        m_Scene->AddGameObject(dirLightGameObject);
+        m_Scene->AddGameObject(pointLightGameObject);
 
         m_SceneRenderer = SceneRenderer(m_Scene);
         m_SceneRenderer.SetEditorCamera(m_EditorCamera);

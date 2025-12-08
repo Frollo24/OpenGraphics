@@ -160,10 +160,17 @@ namespace OpenGraphics
         // Uniform buffers
         BufferDescription lightDataBufferDesc{};
         lightDataBufferDesc.Type = BufferType::Uniform;
-        lightDataBufferDesc.Size = sizeof(Vector4D) * 4; // 2 for directional light + 2 for point light
+        lightDataBufferDesc.Size = sizeof(LightsData);
         lightDataBufferDesc.Usage = BufferUsage::DynamicDraw;
         Buffer* lightDataBuffer = new Buffer(lightDataBufferDesc);
         s_RenderingData->UniformBuffers[0] = lightDataBuffer;
+
+        BufferDescription cameraDataBufferDesc{};
+        cameraDataBufferDesc.Type = BufferType::Uniform;
+        cameraDataBufferDesc.Size = sizeof(CameraData);
+        cameraDataBufferDesc.Usage = BufferUsage::DynamicDraw;
+        Buffer* cameraDataBuffer = new Buffer(cameraDataBufferDesc);
+        s_RenderingData->UniformBuffers[1] = cameraDataBuffer;
 
         // Common textures
         constexpr uint32_t black = 0x00000000;
@@ -211,6 +218,9 @@ namespace OpenGraphics
         delete s_RenderingData->SkyboxVertexBuffer;
         delete s_RenderingData->SkyboxIndexBuffer;
         s_RenderingData->SkyboxCubemapTexture = nullptr;
+
+        for (const Buffer* uniformBuffer : s_RenderingData->UniformBuffers)
+            delete uniformBuffer;
 
         s_RenderingData->WhiteTexture = nullptr;
         s_RenderingData->BlackTexture = nullptr;

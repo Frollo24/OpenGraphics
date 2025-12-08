@@ -27,8 +27,8 @@ namespace OpenGraphics
         static const Matrix4x4& identity;
 
         [[nodiscard]] float Determinant() const;
-        Matrix4x4& Inverse();
-        Matrix4x4& Transpose();
+        Matrix4x4 Inverse() const;
+        Matrix4x4 Transpose() const;
 
         Matrix4x4& Translate(const Vector3D& translation);
         Matrix4x4& Rotate(const Vector3D& axis, float angle);

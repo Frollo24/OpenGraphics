@@ -37,8 +37,10 @@ void main() {
 
     vec3 finalColor = vec3(0.0);
     finalColor += AmbientGoogleFilament(googleData);
-    finalColor += DirectionalLightGoogleFilamentWorld(u_DirectionalLight, googleData, v_WorldPosition, normalWS);
-    finalColor += PointLightGoogleFilamentWorld(u_PointLight, googleData, v_WorldPosition, normalWS);
+    for (int i = 0; i < u_DirectionalLightCount; i++)
+        finalColor += DirectionalLightGoogleFilamentWorld(u_DirectionalLights[i], googleData, v_WorldPosition, normalWS);
+    for (int i = 0; i < u_PointLightCount; i++)
+        finalColor += PointLightGoogleFilamentWorld(u_PointLights[i], googleData, v_WorldPosition, normalWS);
     finalColor += EmissiveGoogleFilamentWorld(googleData, v_WorldPosition);
 
     // TODO: make the HDR to 0..1 range conversion into separate functions

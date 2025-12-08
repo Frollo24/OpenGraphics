@@ -6,6 +6,7 @@
 #include "OpenEngine/Math/Mathf.h"
 #include "OpenEngine/Render/RenderCommand.h"
 #include "OpenEngine/Render/RenderingData.h"
+#include "OpenEngine/Render/RenderStructs.h"
 
 namespace OpenGraphics
 {
@@ -38,7 +39,7 @@ namespace OpenGraphics
     }
 
     LightComponent::LightComponent(const Color& lightColor, const float intensity, const PhotometricUnit unit, const LightType type)
-        : m_LightData({lightColor, intensity, unit, type})
+        : m_LightData({lightColor, intensity,20, unit, type})
     {
     }
 
@@ -59,8 +60,8 @@ namespace OpenGraphics
 
     void LightComponent::OnRender()
     {
-        std::array<Vector4D, 4> lightData{Vector4D::zero};
-        const auto& [color, intensity, unit, type] = m_LightData;
+        std::array<Vector4D, 2> lightData{Vector4D::zero};
+        const auto& [color, intensity, radius, unit, type] = m_LightData;
         if (type == LightType::Directional)
         {
             lightData[0] = Vector4D(color.r, color.g, color.b, intensity);
@@ -69,14 +70,16 @@ namespace OpenGraphics
         else if (type == LightType::Point)
         {
             Vector4D lastColumn = GetGameObject().GetTransform()->GetModelMatrix()[3];
-            lastColumn.w = 20.0f;
-            lightData[2] = Vector4D(color.r, color.g, color.b, intensity);
-            lightData[3] = lastColumn;
+            lastColumn.w = radius;
+            lightData[0] = Vector4D(color.r, color.g, color.b, intensity);
+            lightData[1] = lastColumn;
         }
 
-        Buffer& lightDataBuffer = RenderingData::GetUniformBuffer(UBOBindingIndex::LightData);
-        lightDataBuffer.SetData(0, sizeof(Vector4D) * 4, lightData.data());
-        RenderCommand::BindUniformBuffer(&lightDataBuffer, 0);
+        Buffer& lightDataBuffer = RenderingData::GetUniformBuffer(UBOBindingIndex::LightsData);
+        if (type == LightType::Directional)
+            lightDataBuffer.SetData(DIRECTIONAL_LIGHTS_OFFSET, sizeof(Vector4D) * 2, lightData.data());
+        else if (type == LightType::Point)
+            lightDataBuffer.SetData(POINT_LIGHTS_OFFSET, sizeof(Vector4D) * 2, lightData.data());
     }
 
     void LightComponent::OnDestroy()

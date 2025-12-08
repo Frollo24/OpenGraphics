@@ -51,6 +51,16 @@ namespace OpenGraphics
 
         // TODO: select whether to start direct rendering of recorded rendering (i.e. implement a render queue)
         m_RecordedRendering = recordedRendering;
+
+        LightsData lightsData;
+        lightsData.DirectionalLightCount = 1;
+        lightsData.PointLightCount = 1;
+
+        // TODO: properly iterate registered lights
+
+        Buffer& lightsDataBuffer = RenderingData::GetUniformBuffer(UBOBindingIndex::LightsData);
+        lightsDataBuffer.SetData(0, sizeof(int32_t) * 4, &lightsData);
+        RenderCommand::BindUniformBuffer(&lightsDataBuffer, static_cast<uint32_t>(UBOBindingIndex::LightsData));
     }
 
     void SceneRenderer::SetPipeline(const Pipeline& pipeline)
@@ -63,13 +73,21 @@ namespace OpenGraphics
         Vector3D cameraPosition = m_SelectedCamera->GetPosition();
         if (m_IsLeftHanded)
             cameraPosition.z *= -1;
-
-        m_SelectedShader->SetFloat3("u_CameraPosition", cameraPosition);
     }
 
     void SceneRenderer::BeginCamera(const RenderCamera& renderCamera)
     {
         m_SelectedCamera = const_cast<RenderCamera*>(&renderCamera);
+
+        CameraData cameraData{};
+        cameraData.View = renderCamera.GetView();
+        cameraData.Projection = renderCamera.GetProjection();
+        cameraData.ViewProjection = cameraData.Projection * cameraData.View;
+        cameraData.Position = renderCamera.GetPosition();
+
+        Buffer& cameraDataBuffer = RenderingData::GetUniformBuffer(UBOBindingIndex::CameraData);
+        cameraDataBuffer.SetData(0, sizeof(CameraData), &cameraData);
+        RenderCommand::BindUniformBuffer(&cameraDataBuffer, static_cast<uint32_t>(UBOBindingIndex::CameraData));
     }
 
     void SceneRenderer::EndCamera()
@@ -133,8 +151,11 @@ namespace OpenGraphics
             view.Scale(Vector3D(1, 1, -1));
         }
 
-        const Matrix4x4 normal = Matrix4x4(model).Inverse().Transpose();
+        const Matrix4x4 modelView = view * model;
         const Matrix4x4 modelViewProj = proj * view * model;
+        const Matrix4x4 normal = model.Inverse().Transpose();
+        const Matrix4x4 normalView = modelView.Inverse().Transpose();
+        const Matrix4x4 normalViewProj = modelViewProj.Inverse().Transpose();
 
         const Color mainColor = material.MainColor;
         const Color specularColor = material.GetColor("_SpecularColor");
@@ -148,9 +169,12 @@ namespace OpenGraphics
         RenderingData::GetWhiteTexture()->BindTextureUnit(1);
         RenderingData::GetWhiteTexture()->BindTextureUnit(2);
 
-        m_SelectedShader->SetMat4("u_ModelViewProj", modelViewProj);
         m_SelectedShader->SetMat4("u_Model", model);
+        m_SelectedShader->SetMat4("u_ModelView", modelView);
+        m_SelectedShader->SetMat4("u_ModelViewProj", modelViewProj);
         m_SelectedShader->SetMat4("u_Normal", normal);
+        m_SelectedShader->SetMat4("u_NormalView", normalView);
+        m_SelectedShader->SetMat4("u_NormalViewProj", normalViewProj);
         m_SelectedShader->SetColor("u_MainColor", mainColor);
         m_SelectedShader->SetColor("u_Material.diffuseColor", mainColor);
         m_SelectedShader->SetColor("u_Material.specularColor", specularColor);

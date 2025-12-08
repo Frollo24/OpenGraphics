@@ -1,5 +1,7 @@
 #version 460 core
 
+#include "Defines.glsl"
+
 struct DirectionalLight {
     vec3 color;
     float intensity;
@@ -31,11 +33,14 @@ struct Light {
     float attenuation;
 };
 
-uniform vec3 u_CameraPosition;  // TODO: think for a better place for this
-
-layout (std140, binding = 0) uniform Lights {
-    uniform DirectionalLight u_DirectionalLight;
-    uniform PointLight u_PointLight;
+layout (std140, binding = UBO_LIGHTS_DATA) uniform Lights {
+    uniform int u_DirectionalLightCount;
+    uniform int u_PointLightCount;
+    uniform int u_SpotLightCount;
+    int _lightsFutureUse;
+    uniform DirectionalLight u_DirectionalLights[MAX_DIRECTIONAL_LIGHTS];
+    uniform PointLight u_PointLights[MAX_POINT_LIGHTS];
+    uniform SpotLight u_SpotLights[MAX_SPOT_LIGHTS];
 };
 
 #include "BlinnPhongFunctions.glsl"

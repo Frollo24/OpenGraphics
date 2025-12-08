@@ -26,6 +26,7 @@ namespace OpenGraphics
     {
         Color LightColor = Color::white;
         float Intensity = 1.0f;
+        float Radius = 20.0f;
         PhotometricUnit Unit = PhotometricUnit::Lumen;
         LightType Type = LightType::Directional;
     };

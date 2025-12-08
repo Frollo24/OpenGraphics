@@ -10,24 +10,26 @@ namespace OpenGraphics
         return glm::determinant(this->toGlmMatrix());
     }
 
-    inline Matrix4x4& Matrix4x4::Inverse()
+    inline Matrix4x4 Matrix4x4::Inverse() const
     {
         const glm::mat4 inverse = glm::inverse(this->toGlmMatrix());
-        columns[0] = Vector4D(inverse[0].x, inverse[0].y, inverse[0].z, inverse[0].w);
-        columns[1] = Vector4D(inverse[1].x, inverse[1].y, inverse[1].z, inverse[1].w);
-        columns[2] = Vector4D(inverse[2].x, inverse[2].y, inverse[2].z, inverse[2].w);
-        columns[3] = Vector4D(inverse[3].x, inverse[3].y, inverse[3].z, inverse[3].w);
-        return *this;
+        std::array<Vector4D, 4> cols;
+        cols[0] = Vector4D(inverse[0].x, inverse[0].y, inverse[0].z, inverse[0].w);
+        cols[1] = Vector4D(inverse[1].x, inverse[1].y, inverse[1].z, inverse[1].w);
+        cols[2] = Vector4D(inverse[2].x, inverse[2].y, inverse[2].z, inverse[2].w);
+        cols[3] = Vector4D(inverse[3].x, inverse[3].y, inverse[3].z, inverse[3].w);
+        return Matrix4x4{cols[0], cols[1], cols[2], cols[3]};
     }
 
-    inline Matrix4x4& Matrix4x4::Transpose()
+    inline Matrix4x4 Matrix4x4::Transpose() const
     {
         const glm::mat4 transpose = glm::transpose(this->toGlmMatrix());
-        columns[0] = Vector4D(transpose[0].x, transpose[0].y, transpose[0].z, transpose[0].w);
-        columns[1] = Vector4D(transpose[1].x, transpose[1].y, transpose[1].z, transpose[1].w);
-        columns[2] = Vector4D(transpose[2].x, transpose[2].y, transpose[2].z, transpose[2].w);
-        columns[3] = Vector4D(transpose[3].x, transpose[3].y, transpose[3].z, transpose[3].w);
-        return *this;
+        std::array<Vector4D, 4> cols;
+        cols[0] = Vector4D(transpose[0].x, transpose[0].y, transpose[0].z, transpose[0].w);
+        cols[1] = Vector4D(transpose[1].x, transpose[1].y, transpose[1].z, transpose[1].w);
+        cols[2] = Vector4D(transpose[2].x, transpose[2].y, transpose[2].z, transpose[2].w);
+        cols[3] = Vector4D(transpose[3].x, transpose[3].y, transpose[3].z, transpose[3].w);
+        return Matrix4x4{cols[0], cols[1], cols[2], cols[3]};
     }
 
     inline Matrix4x4& Matrix4x4::Translate(const Vector3D& translation)

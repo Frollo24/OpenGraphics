@@ -9,7 +9,10 @@ target_include_directories(${TARGET} PUBLIC "${PROJECT_SOURCE_DIR}/OpenEngine/sr
 
 target_link_libraries(${TARGET} PUBLIC OpenEngine)
 
-add_custom_command(TARGET Sandbox POST_BUILD
+# Checked on every build (POST_BUILD would only run when Sandbox is linked again), but only changed files are copied
+add_custom_target(SandboxAssets
         COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
         "${CMAKE_SOURCE_DIR}/Sandbox/assets/"
-        "${CMAKE_BINARY_DIR}/Sandbox/assets/")
+        "${CMAKE_BINARY_DIR}/Sandbox/assets/"
+        COMMENT "Updating Sandbox assets")
+add_dependencies(${TARGET} SandboxAssets)
