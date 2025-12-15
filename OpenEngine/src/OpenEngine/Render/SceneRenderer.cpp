@@ -67,12 +67,6 @@ namespace OpenGraphics
     {
         m_SelectedShader = pipeline.GetShader();
         pipeline.Bind();
-        if (!m_SelectedCamera)
-            return;
-
-        Vector3D cameraPosition = m_SelectedCamera->GetPosition();
-        if (m_IsLeftHanded)
-            cameraPosition.z *= -1;
     }
 
     void SceneRenderer::BeginCamera(const RenderCamera& renderCamera)
@@ -82,8 +76,14 @@ namespace OpenGraphics
         CameraData cameraData{};
         cameraData.View = renderCamera.GetView();
         cameraData.Projection = renderCamera.GetProjection();
-        cameraData.ViewProjection = cameraData.Projection * cameraData.View;
         cameraData.Position = renderCamera.GetPosition();
+
+        if (m_IsLeftHanded)
+        {
+            cameraData.View.Scale(Vector3D(1, 1, -1));
+            cameraData.Position.z *= -1;
+        }
+        cameraData.ViewProjection = cameraData.Projection * cameraData.View;
 
         Buffer& cameraDataBuffer = RenderingData::GetUniformBuffer(UBOBindingIndex::CameraData);
         cameraDataBuffer.SetData(0, sizeof(CameraData), &cameraData);

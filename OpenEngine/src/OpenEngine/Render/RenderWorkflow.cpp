@@ -37,22 +37,12 @@ namespace OpenGraphics
         skyboxPipeline.Bind();
         RenderingData::GetSkyboxCubemapTexture()->BindTextureUnit(0);
 
-        Matrix4x4 skyboxView = camera.GetView();
-        const Matrix4x4& skyboxProj = camera.GetProjection();
-
         if (m_SceneRenderer->IsLeftHanded())
         {
-            skyboxView.Scale(Vector3D(1, 1, -1));
-
             // HACK: should be configured along with the scene handedness
             RenderCommand::SetPolygonState({});
         }
 
-        skyboxView.columns[3] = Vector4D::zero;
-        skyboxView.columns[3].w = 1.0f;
-        const Matrix4x4 skyboxViewProj = skyboxProj * skyboxView;
-
-        skyboxPipeline.GetShader()->SetMat4("u_ViewProj", skyboxViewProj);
         RenderCommand::BindVertexArray(&RenderingData::GetSkyboxVertexArray());
         RenderCommand::SetVertexBuffer(&RenderingData::GetSkyboxVertexBuffer(), GetSkyboxVertexBinding());
         RenderCommand::SetIndexBuffer(&RenderingData::GetSkyboxIndexBuffer());
