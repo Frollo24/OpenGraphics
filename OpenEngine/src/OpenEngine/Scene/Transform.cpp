@@ -14,6 +14,15 @@ namespace OpenGraphics
         Parent(parent);
     }
 
+    Transform::~Transform()
+    {
+        Unparent();
+
+        // Unparent removes the child from m_Children, so this does not loop indefinitely
+        while (!m_Children.empty())
+            m_Children.back()->Unparent();
+    }
+
     void Transform::OnUpdate()
     {
         if (m_Dirty)
@@ -46,8 +55,12 @@ namespace OpenGraphics
             return;
         }
 
-        if (IsDeepChildOf(parent) || parent == this) return;
+        if (parent == this || parent == m_Parent || parent->IsDeepChildOf(this)) return;
         if (m_Parent) Unparent();
+
+        // Both model matrices must be up to date to keep the world transform
+        OnUpdate();
+        parent->OnUpdate();
 
         m_Parent = parent;
         parent->m_Children.push_back(this);
@@ -59,6 +72,8 @@ namespace OpenGraphics
     void Transform::Unparent()
     {
         if (!m_Parent) return;
+
+        OnUpdate();
 
         if (const auto it = std::ranges::find(m_Parent->m_Children, this); it != m_Parent->m_Children.end())
             m_Parent->m_Children.erase(it);
@@ -84,6 +99,7 @@ namespace OpenGraphics
             return;
         }
 
+        m_Parent->OnUpdate();
         m_ModelMatrix = m_Parent->m_ModelMatrix * m_LocalMatrix;
         m_Dirty = false;
     }

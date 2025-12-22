@@ -12,6 +12,11 @@ namespace OpenGraphics
         Transform() = default;
         Transform(const Vector3D& position);
         Transform(const Vector3D& position, Transform* parent);
+        virtual ~Transform();
+
+        // A copy would share the parent and children links
+        Transform(const Transform&) = delete;
+        Transform& operator=(const Transform&) = delete;
 
         [[nodiscard]] inline const Matrix4x4& GetLocalMatrix() const { return m_LocalMatrix; }
         [[nodiscard]] inline const Matrix4x4& GetModelMatrix() const { return m_ModelMatrix; }
