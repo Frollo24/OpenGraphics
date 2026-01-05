@@ -16,6 +16,7 @@ namespace OpenGraphics
         SceneRenderer(const Scene* scene, bool leftHanded = false);
 
         [[nodiscard]] std::vector<const RenderCamera*> GetCameras() const;
+        [[nodiscard]] LightsData GetLightsData() const;
 
         void BeginRendering(Framebuffer* renderFramebuffer = nullptr, bool recordedRendering = true);
         void SetPipeline(const Pipeline& pipeline);

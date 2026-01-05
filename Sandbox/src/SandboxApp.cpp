@@ -93,19 +93,34 @@ public:
         dirLightData.Unit = PhotometricUnit::Lux;
         dirLightComponent->SetLightData(dirLightData);
 
+        dirLightGameObject->GetTransform()->Rotate(Vector3D::up, 45.0f);
+        dirLightGameObject->GetTransform()->Rotate(Vector3D::left, 35.264f);
+
         const auto pointLightGameObject = new GameObject(Vector3D(4.0f, 1.0f, 2.5f));
         const auto pointLightComponent = pointLightGameObject->AddComponent<LightComponent>();
 
         auto pointLightData = pointLightComponent->GetLightData();
+        pointLightData.LightColor = Color::cyan;
         pointLightData.Intensity = 40.0f;
         pointLightData.Type = LightType::Point;
         pointLightData.Unit = PhotometricUnit::Candela;
         pointLightComponent->SetLightData(pointLightData);
 
+        const auto spotLightGameObject = new GameObject(Vector3D(0.0f, 0.0f, 2.5f));
+        const auto spotLightComponent = spotLightGameObject->AddComponent<LightComponent>();
+
+        auto spotLightData = spotLightComponent->GetLightData();
+        spotLightData.LightColor = Color::yellow;
+        spotLightData.Intensity = 40.0f;
+        spotLightData.Type = LightType::Spot;
+        spotLightData.Unit = PhotometricUnit::Candela;
+        spotLightComponent->SetLightData(spotLightData);
+
         m_Scene->AddGameObject(m_SphereGameObject);
         m_Scene->AddGameObject(starGameObject);
         m_Scene->AddGameObject(dirLightGameObject);
         m_Scene->AddGameObject(pointLightGameObject);
+        m_Scene->AddGameObject(spotLightGameObject);
 
         m_SceneRenderer = SceneRenderer(m_Scene);
         m_SceneRenderer.SetEditorCamera(m_EditorCamera);

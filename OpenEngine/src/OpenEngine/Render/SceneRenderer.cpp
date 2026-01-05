@@ -2,6 +2,7 @@
 #include "SceneRenderer.h"
 
 #include "OpenEngine/Scene/CameraComponent.h"
+#include "OpenEngine/Scene/LightComponent.h"
 #include "OpenEngine/Render/RenderCommand.h"
 #include "OpenEngine/Render/RenderingData.h"
 
@@ -37,6 +38,46 @@ namespace OpenGraphics
         return cameras;
     }
 
+    LightsData SceneRenderer::GetLightsData() const
+    {
+        LightsData lightsData{};
+
+        // TODO: iterate registered lights once components have a reliable lifecycle
+        for (const auto& gameObject : m_Scene->GetGameObjects())
+        {
+            const auto& light = gameObject->GetComponent<LightComponent>();
+            if (!light)
+                continue;
+
+            const auto& [color, intensity, radius, innerAngle, outerAngle, unit, type] = light->GetLightData();
+            const Vector3D lightColor = Vector3D(color.r, color.g, color.b);
+
+            // NOTE: the uniform buffer has a fixed size, so lights over the maximum are ignored
+            switch (type)
+            {
+                case LightType::Directional:
+                    if (lightsData.DirectionalLightCount < MAX_DIRECTIONAL_LIGHTS)
+                        lightsData.DirectionalLights[lightsData.DirectionalLightCount++] = {lightColor, intensity, light->GetDirection()};
+                    break;
+                case LightType::Point:
+                    if (lightsData.PointLightCount < MAX_POINT_LIGHTS)
+                        lightsData.PointLights[lightsData.PointLightCount++] = {lightColor, intensity, light->GetPosition(), radius};
+                    break;
+                case LightType::Spot:
+                    if (lightsData.SpotLightCount < MAX_SPOT_LIGHTS)
+                        lightsData.SpotLights[lightsData.SpotLightCount++] = {
+                            lightColor, intensity, light->GetPosition(), radius, light->GetDirection(),
+                            0.f, cos(glm::radians(innerAngle * 0.5f)), cos(glm::radians(outerAngle * 0.5f))
+                        };
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        return lightsData;
+    }
+
     void SceneRenderer::BeginRendering(Framebuffer* const renderFramebuffer, const bool recordedRendering)
     {
         if (m_HasStartedRendering)
@@ -52,14 +93,9 @@ namespace OpenGraphics
         // TODO: select whether to start direct rendering of recorded rendering (i.e. implement a render queue)
         m_RecordedRendering = recordedRendering;
 
-        LightsData lightsData;
-        lightsData.DirectionalLightCount = 1;
-        lightsData.PointLightCount = 1;
-
-        // TODO: properly iterate registered lights
-
+        const LightsData lightsData = GetLightsData();
         Buffer& lightsDataBuffer = RenderingData::GetUniformBuffer(UBOBindingIndex::LightsData);
-        lightsDataBuffer.SetData(0, sizeof(int32_t) * 4, &lightsData);
+        lightsDataBuffer.SetData(0, sizeof(LightsData), &lightsData);
         RenderCommand::BindUniformBuffer(&lightsDataBuffer, static_cast<uint32_t>(UBOBindingIndex::LightsData));
     }
 

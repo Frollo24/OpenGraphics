@@ -5,6 +5,7 @@
 #include "OpenEngine/Math/Matrix4x4.h"
 #include "OpenEngine/Math/Color.h"
 
+#include "Common.h"
 #include "SkyboxVertices.h"
 
 namespace OpenGraphics
@@ -30,7 +31,7 @@ namespace OpenGraphics
     struct PointLight
     {
         Vector3D Color;    float Intensity = 0.0f;
-        Vector3D Position; float _futureUse = 0.0f;
+        Vector3D Position; float Radius = 0.0f;
     };
     static_assert(sizeof(PointLight) == 32);
 
@@ -44,14 +45,6 @@ namespace OpenGraphics
         float _padding[2] = {};
     };
     static_assert(sizeof(SpotLight) == 64);
-
-    inline static constexpr int MAX_DIRECTIONAL_LIGHTS = 8;
-    inline static constexpr int MAX_POINT_LIGHTS = 64;
-    inline static constexpr int MAX_SPOT_LIGHTS = 32;
-
-    inline static constexpr auto DIRECTIONAL_LIGHTS_OFFSET = sizeof(int32_t) * 4;
-    inline static constexpr auto POINT_LIGHTS_OFFSET = DIRECTIONAL_LIGHTS_OFFSET + sizeof(DirectionalLight) * MAX_DIRECTIONAL_LIGHTS;
-    inline static constexpr auto SPOT_LIGHTS_OFFSET = POINT_LIGHTS_OFFSET + sizeof(PointLight) * MAX_POINT_LIGHTS;
 
     struct LightsData
     {

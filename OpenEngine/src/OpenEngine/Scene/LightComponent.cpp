@@ -4,7 +4,6 @@
 #include "GameObject.h"
 #include "RenderComponent.h"
 #include "OpenEngine/Math/Mathf.h"
-#include "OpenEngine/Render/RenderCommand.h"
 #include "OpenEngine/Render/RenderingData.h"
 #include "OpenEngine/Render/RenderStructs.h"
 
@@ -39,13 +38,26 @@ namespace OpenGraphics
     }
 
     LightComponent::LightComponent(const Color& lightColor, const float intensity, const PhotometricUnit unit, const LightType type)
-        : m_LightData({lightColor, intensity,20, unit, type})
+        : m_LightData(LightData{.LightColor = lightColor, .Intensity = intensity, .Unit = unit, .Type = type})
     {
     }
 
     LightComponent::LightComponent(const LightData& lightData)
         : m_LightData(lightData)
     {
+    }
+
+    Vector3D LightComponent::GetPosition() const
+    {
+        const Vector4D position = GetGameObject().GetTransform()->GetModelMatrix()[3];
+        return Vector3D(position.x, position.y, position.z);
+    }
+
+    Vector3D LightComponent::GetDirection() const
+    {
+        const Vector4D zAxis4D = GetGameObject().GetTransform()->GetModelMatrix()[2];
+        const Vector3D zAxis = Vector3D(zAxis4D.x, zAxis4D.y, zAxis4D.z);
+        return -zAxis.Normalized();
     }
 
     void LightComponent::OnCreate()
@@ -56,30 +68,6 @@ namespace OpenGraphics
     void LightComponent::OnUpdate()
     {
         Utils::AdjustLightData(m_LightData);
-    }
-
-    void LightComponent::OnRender()
-    {
-        std::array<Vector4D, 2> lightData{Vector4D::zero};
-        const auto& [color, intensity, radius, unit, type] = m_LightData;
-        if (type == LightType::Directional)
-        {
-            lightData[0] = Vector4D(color.r, color.g, color.b, intensity);
-            lightData[1] = Vector4D(-1.0, -1.0, -1.0).Normalized();
-        }
-        else if (type == LightType::Point)
-        {
-            Vector4D lastColumn = GetGameObject().GetTransform()->GetModelMatrix()[3];
-            lastColumn.w = radius;
-            lightData[0] = Vector4D(color.r, color.g, color.b, intensity);
-            lightData[1] = lastColumn;
-        }
-
-        Buffer& lightDataBuffer = RenderingData::GetUniformBuffer(UBOBindingIndex::LightsData);
-        if (type == LightType::Directional)
-            lightDataBuffer.SetData(DIRECTIONAL_LIGHTS_OFFSET, sizeof(Vector4D) * 2, lightData.data());
-        else if (type == LightType::Point)
-            lightDataBuffer.SetData(POINT_LIGHTS_OFFSET, sizeof(Vector4D) * 2, lightData.data());
     }
 
     void LightComponent::OnDestroy()

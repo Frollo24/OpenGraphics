@@ -41,6 +41,8 @@ void main() {
         finalColor += DirectionalLightDisneyEpicWorld(u_DirectionalLights[i], disneyEpicData, v_WorldPosition, normalWS);
     for (int i = 0; i < u_PointLightCount; i++)
         finalColor += PointLightDisneyEpicWorld(u_PointLights[i], disneyEpicData, v_WorldPosition, normalWS);
+    for (int i = 0; i < u_SpotLightCount; i++)
+        finalColor += SpotLightDisneyEpicWorld(u_SpotLights[i], disneyEpicData, v_WorldPosition, normalWS);
     finalColor += EmissiveDisneyEpicWorld(disneyEpicData, v_WorldPosition);
 
     // TODO: make the HDR to 0..1 range conversion into separate functions

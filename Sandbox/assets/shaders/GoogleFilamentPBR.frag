@@ -41,6 +41,8 @@ void main() {
         finalColor += DirectionalLightGoogleFilamentWorld(u_DirectionalLights[i], googleData, v_WorldPosition, normalWS);
     for (int i = 0; i < u_PointLightCount; i++)
         finalColor += PointLightGoogleFilamentWorld(u_PointLights[i], googleData, v_WorldPosition, normalWS);
+    for (int i = 0; i < u_SpotLightCount; i++)
+        finalColor += SpotLightGoogleFilamentWorld(u_SpotLights[i], googleData, v_WorldPosition, normalWS);
     finalColor += EmissiveGoogleFilamentWorld(googleData, v_WorldPosition);
 
     // TODO: make the HDR to 0..1 range conversion into separate functions
