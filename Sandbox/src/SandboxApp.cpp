@@ -63,25 +63,23 @@ public:
         const auto starGameObject = new GameObject(Vector3D(0, 0, 2), m_SphereGameObject->GetTransform());
         starGameObject->GetTransform()->Rotate(Vector3D::left, 15);
 
-        // HACK: materials should be modifiable by changing the reference to the material
         const auto sphereRenderComponent = m_SphereGameObject->AddComponent<ModelRenderComponent>();
         Model* sphereModel = new Model("assets/models/Sphere.obj");
-
-        auto& sphereMaterial = const_cast<Material&>(sphereModel->GetMeshes().at(0).GetMaterial());
-        sphereMaterial.MainColor = Color(0.9f, 0.1f, 0.1f, 1.0f);
-        sphereMaterial.SetColor("_SpecularColor", Color::yellow);
-        sphereMaterial.SetColor("_EmissiveColor", Color::black);
-        sphereMaterial.SetFloat("_Metallic", 0.0f);
-        sphereMaterial.SetFloat("_Roughness", 0.25f);
-        Logger::Debug("{} shininess: {}", sphereMaterial.Name, sphereMaterial.GetFloat("_Shininess"));
-
+        auto& sphereMaterial = sphereModel->GetMaterial(0);
+        sphereMaterial->MainColor = Color(0.9f, 0.1f, 0.1f, 1.0f);
+        sphereMaterial->SetColor("_SpecularColor", Color::yellow);
+        sphereMaterial->SetColor("_EmissiveColor", Color::black);
+        sphereMaterial->SetFloat("_Metallic", 0.0f);
+        sphereMaterial->SetFloat("_Roughness", 0.25f);
+        Logger::Debug("{} shininess: {}", sphereMaterial->Name, sphereMaterial->GetFloat("_Shininess"));
         sphereRenderComponent->SetModel(sphereModel);
+
         const auto starRenderComponent = starGameObject->AddComponent<ModelRenderComponent>();
         Model* starModel = new Model("assets/models/Star.obj");
-        auto& starMaterial = const_cast<Material&>(starModel->GetMeshes().at(0).GetMaterial());
-        starMaterial.MainColor = Color(0.8f, 0.65f, 0.0f, 1.0f);
-        starMaterial.SetFloat("_Metallic", 0.85f);
-        starMaterial.SetFloat("_Roughness", 0.25f);
+        auto& starMaterial = starModel->GetMaterial(0);
+        starMaterial->MainColor = Color(0.8f, 0.65f, 0.0f, 1.0f);
+        starMaterial->SetFloat("_Metallic", 0.85f);
+        starMaterial->SetFloat("_Roughness", 0.25f);
         starRenderComponent->SetModel(starModel);
 
         const auto dirLightGameObject = new GameObject(Vector3D(4.0f, 1.0f, 2.5f));

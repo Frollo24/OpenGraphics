@@ -162,6 +162,10 @@ namespace OpenGraphics
 
     void SceneRenderer::DrawModel(const Model& model, const Transform& transform) const
     {
+        for (const auto& mesh : model.GetMeshes())
+            DrawMesh(mesh, transform, *model.GetMaterial(mesh.GetMaterialIndex()));
+
+#if 0
         std::unordered_multimap<Material, const Mesh&> mesh_drawings;
 
         for (const auto& mesh: model.GetMeshes())
@@ -173,6 +177,7 @@ namespace OpenGraphics
         {
             DrawMesh(mesh, transform, material);
         }
+#endif
     }
 
     void SceneRenderer::DrawMesh(const Mesh& mesh, const Transform& transform, const Material& material) const

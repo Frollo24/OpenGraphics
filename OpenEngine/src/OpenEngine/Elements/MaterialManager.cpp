@@ -5,26 +5,20 @@ namespace OpenGraphics
 {
     Ref<MaterialInstance> MaterialManager::Get(const std::string& name)
     {
-        if (const auto& it = s_IndexMap.find(name); it != s_IndexMap.end())
-        {
-            Ref<MaterialType> materialType = s_MaterialRefArray.CreateRefAt(it->second);
-            Ref<MaterialInstance> instance = CreateRef<MaterialInstance>(materialType);
-            return instance;
-        }
+        if (const auto& it = s_TypesByKey.find(name); it != s_TypesByKey.end())
+            return CreateRef<MaterialInstance>(it->second);
 
         return nullptr;
     }
 
     Ref<MaterialInstance> MaterialManager::GetOrCreate(const std::string& name, const Material& material)
     {
-        Ref<MaterialInstance> instance = Get(name);
-        if (!instance)
+        if (!s_TypesByKey.contains(name))
         {
             s_MaterialRefArray.EmplaceNew(material);
-            Ref<MaterialType> materialType = s_MaterialRefArray.CreateRefLast();
-            instance = CreateRef<MaterialInstance>(materialType);
+            s_TypesByKey[name] = s_MaterialRefArray.CreateRefLast();
         }
 
-        return instance;
+        return Get(name);
     }
 }

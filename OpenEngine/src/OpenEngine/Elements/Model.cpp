@@ -8,14 +8,14 @@
 
 namespace OpenGraphics
 {
-    Mesh::Mesh(const std::vector<Vertex> &vertices, const std::vector<uint32_t> &indices, const Material& material)
-        : m_Vertices(vertices), m_Indices(indices), m_Material(material),
+    Mesh::Mesh(const std::vector<Vertex> &vertices, const std::vector<uint32_t> &indices, const Material& material, const uint32_t materialIndex)
+        : m_Vertices(vertices), m_Indices(indices), m_Material(material), m_MaterialIndex(materialIndex),
         m_RenderEntity(RenderEntity(vertices, indices))
     {
     }
 
     Mesh::Mesh(const Mesh &other)
-        : m_Vertices(other.m_Vertices), m_Indices(other.m_Indices), m_Material(other.m_Material),
+        : m_Vertices(other.m_Vertices), m_Indices(other.m_Indices), m_Material(other.m_Material), m_MaterialIndex(other.m_MaterialIndex),
         m_RenderEntity(RenderEntity(other.m_Vertices, other.m_Indices))
     {
     }
@@ -27,6 +27,7 @@ namespace OpenGraphics
     }
 
     Model::Model(const std::string& path)
+        : m_Path(path)
     {
         Assimp::Importer import;
         const aiScene* scene = import.ReadFile(path,
@@ -111,34 +112,26 @@ namespace OpenGraphics
                 indices.push_back(face.mIndices[j]);
         }
 
-        const Material material = *m_Materials[mesh->mMaterialIndex];
-        return Mesh(vertices, indices, material);
+        const Material& material = *m_Materials[mesh->mMaterialIndex];
+        return Mesh(vertices, indices, material, mesh->mMaterialIndex);
     }
 
     void Model::LoadMaterials(const aiScene* scene)
     {
         m_Materials.reserve(scene->mNumMaterials);
 
-        if (scene->mNumMaterials == 1)
-        {
-            const aiMaterial* material = scene->mMaterials[0];
-            if (material->GetName() == aiString(AI_DEFAULT_MATERIAL_NAME))
-            {
-                m_Materials.push_back(ProcessDefaultMaterial(material, scene));
-                return;
-            }
-        }
-
         for (size_t i = 0; i < scene->mNumMaterials; i++)
         {
             const aiMaterial* material = scene->mMaterials[i];
-            if (material->GetName() == aiString(AI_DEFAULT_MATERIAL_NAME))
-                continue;
-            m_Materials.push_back(ProcessMaterial(material, scene));
+            const bool isDefault = material->GetName() == aiString(AI_DEFAULT_MATERIAL_NAME);
+
+            const std::string key = std::format("{}#{}", m_Path, i);
+            m_Materials.push_back(MaterialManager::GetOrCreate(key,
+                isDefault ? ProcessDefaultMaterial(material, scene) : ProcessMaterial(material, scene)));
         }
     }
 
-    Ref<MaterialInstance> Model::ProcessMaterial(const aiMaterial* material, const aiScene* scene) const
+    Material Model::ProcessMaterial(const aiMaterial* material, const aiScene* scene) const
     {
         Material modelMaterial{};
         modelMaterial.Name = material->GetName().C_Str();
@@ -152,7 +145,7 @@ namespace OpenGraphics
         {
             case aiShadingMode_PBR_BRDF: {
                 aiColor3D baseColor (0.f,0.f,0.f);
-                float metallic, roughness;
+                float metallic = 0.0f, roughness = 0.5f;
                 material->Get(AI_MATKEY_BASE_COLOR, baseColor);
                 material->Get(AI_MATKEY_METALLIC_FACTOR, metallic);
                 material->Get(AI_MATKEY_ROUGHNESS_FACTOR, roughness);
@@ -165,7 +158,7 @@ namespace OpenGraphics
             case aiShadingMode_Phong:
             case aiShadingMode_Blinn: {
                 aiColor3D diffuse{}, specular{}, emissive{};
-                float shininess;
+                float shininess = 0.0f;
                 material->Get(AI_MATKEY_COLOR_DIFFUSE, diffuse);
                 material->Get(AI_MATKEY_COLOR_SPECULAR, specular);
                 material->Get(AI_MATKEY_COLOR_EMISSIVE, emissive);
@@ -183,11 +176,10 @@ namespace OpenGraphics
                 modelMaterial.MainColor = Color(matColor.r, matColor.g, matColor.b);
         }
 
-        Ref<MaterialInstance> instance = MaterialManager::GetOrCreate(modelMaterial.Name, modelMaterial);
-        return instance;
+        return modelMaterial;
     }
 
-    Ref<MaterialInstance> Model::ProcessDefaultMaterial(const aiMaterial* material, const aiScene* scene) const
+    Material Model::ProcessDefaultMaterial(const aiMaterial* material, const aiScene* scene) const
     {
         Material defaultMaterial{};
         defaultMaterial.Name = AI_DEFAULT_MATERIAL_NAME;
@@ -214,7 +206,6 @@ namespace OpenGraphics
                 defaultMaterial.MainColor = Color(diffuse.r, diffuse.g, diffuse.b);
         }
 
-        Ref<MaterialInstance> instance = MaterialManager::GetOrCreate(defaultMaterial.Name, defaultMaterial);
-        return instance;
+        return defaultMaterial;
     }
 }

@@ -13,6 +13,6 @@ namespace OpenGraphics
 
     private:
         inline static DynamicRefArray<MaterialType> s_MaterialRefArray{50};
-        inline static std::unordered_map<std::string, size_t> s_IndexMap;
+        inline static std::unordered_map<std::string, Ref<MaterialType>> s_TypesByKey;
     };
 }

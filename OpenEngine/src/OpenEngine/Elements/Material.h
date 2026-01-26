@@ -2,14 +2,16 @@
 
 #include "OpenEngine/Core/Base.h"
 
+#include "OpenEngine/Math/Vector4D.h"
 #include "OpenEngine/Math/Color.h"
 
 namespace OpenGraphics
 {
     enum class MaterialPropertyType
     {
-        None = 0,
+        Unknown = 0,
         Float,
+        Vector,
         Color,
     };
 
@@ -17,18 +19,19 @@ namespace OpenGraphics
     {
         switch (type)
         {
-            case MaterialPropertyType::Float: return "MaterialPropertyType::Float";
-            case MaterialPropertyType::Color: return "MaterialPropertyType::Color";
+            case MaterialPropertyType::Float: return  "MaterialPropertyType::Float";
+            case MaterialPropertyType::Vector: return "MaterialPropertyType::Vector";
+            case MaterialPropertyType::Color: return  "MaterialPropertyType::Color";
             default:
-                return "MaterialPropertyType::None";
+                return "MaterialPropertyType::Unknown";
         }
     }
 
     struct MaterialProperty
     {
         std::string Key;
-        MaterialPropertyType Type = MaterialPropertyType::None;
-        void* Value = nullptr;
+        MaterialPropertyType Type = MaterialPropertyType::Unknown;
+        std::variant<float, Vector4D, Color> Value;
     };
 
     struct OPEN_API Material
@@ -37,22 +40,25 @@ namespace OpenGraphics
         Color MainColor;
         std::unordered_map<std::string, MaterialProperty> Properties;
 
-        template<MaterialPropertyType propType, typename T>
-        T GetProperty(const std::string& name) const;
-
         [[nodiscard]] float GetFloat(const std::string& name) const;
+        [[nodiscard]] Vector4D GetVector(const std::string& name) const;
         [[nodiscard]] Color GetColor(const std::string& name) const;
 
-        template<MaterialPropertyType propType, typename T>
-        void SetProperty(const std::string& name, const T& value);
-
         void SetFloat(const std::string& name, const float& value);
+        void SetVector(const std::string& name, const Vector4D& vector);
         void SetColor(const std::string& name, const Color& color);
 
         inline bool operator==(const Material& other) const
         {
             return MainColor == other.MainColor;
         }
+
+    private:
+        template<typename T>
+        T GetProperty(const std::string& name) const;
+
+        template<MaterialPropertyType propType, typename T>
+        void SetProperty(const std::string& name, const T& value);
     };
 
     class OPEN_API MaterialType
@@ -69,20 +75,19 @@ namespace OpenGraphics
         Material m_Material{};
     };
 
-    class OPEN_API MaterialInstance
+    class OPEN_API MaterialInstance : public Material
     {
     public:
         MaterialInstance() = default;
-        MaterialInstance(const Material& material) : m_Material(material), m_Type(nullptr) {}
+        MaterialInstance(const Material& material) : Material(material) {}
 
         MaterialInstance(const Ref<MaterialType>& material)
-            : m_Material(*material), m_Type(material) {}
+            : Material(*material), m_Type(material) {}
 
-        operator Material&() { return m_Material; }
-        operator const Material&() const { return m_Material; }
+        // Assigning a material changes the values, but not the type of the instance
+        using Material::operator=;
 
     private:
-        Material m_Material{};
         Ref<MaterialType> m_Type = nullptr;
     };
 }
