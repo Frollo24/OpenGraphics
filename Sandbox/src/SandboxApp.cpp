@@ -66,6 +66,7 @@ public:
         const auto sphereRenderComponent = m_SphereGameObject->AddComponent<ModelRenderComponent>();
         Model* sphereModel = new Model("assets/models/Sphere.obj");
         auto& sphereMaterial = sphereModel->GetMaterial(0);
+        sphereMaterial->RenderPipeline = &RenderingData::GetPipeline(ShadingModel::GoogleFilament);
         sphereMaterial->MainColor = Color(0.9f, 0.1f, 0.1f, 1.0f);
         sphereMaterial->SetColor("_SpecularColor", Color::yellow);
         sphereMaterial->SetColor("_EmissiveColor", Color::black);

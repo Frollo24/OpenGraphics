@@ -30,8 +30,8 @@ namespace OpenGraphics
         void DrawCylinder(const Transform& transform);
         void DrawPlane(const Transform& transform);
 
-        void DrawModel(const Model& model, const Transform& transform) const;
-        void DrawMesh(const Mesh& mesh, const Transform& transform, const Material& material) const;
+        void DrawModel(const Model& model, const Transform& transform);
+        void DrawMesh(const Mesh& mesh, const Transform& transform, const Material& material);
 
         [[nodiscard]] inline const Scene* GetScene() const { return m_Scene; }
         [[nodiscard]] inline bool IsLeftHanded() const { return m_IsLeftHanded; }
@@ -39,8 +39,13 @@ namespace OpenGraphics
         void SetEditorCamera(EditorCamera* camera) { m_EditorCamera = camera; }
 
     private:
+        void PrepareTransform(const Transform& transform) const;
+        void PrepareMaterial(const Material& material) const;
+
+    private:
         Scene* m_Scene = nullptr;
         Ref<Shader> m_SelectedShader = nullptr;
+        Pipeline* m_SelectedPipeline = nullptr;
         RenderCamera* m_SelectedCamera = nullptr;
         EditorCamera* m_EditorCamera = nullptr;
         Framebuffer* m_RenderFramebuffer = nullptr;

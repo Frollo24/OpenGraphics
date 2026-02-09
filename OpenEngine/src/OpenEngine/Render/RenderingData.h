@@ -15,6 +15,15 @@ namespace OpenGraphics
         COUNT
     };
 
+    enum class ShadingModel
+    {
+        BlinnPhong,
+        DisneyEpic,
+        DisneyBeckmann,
+        GoogleFilament,
+        COUNT
+    };
+
     class OPEN_API RenderingData
     {
     public:
@@ -35,7 +44,9 @@ namespace OpenGraphics
         static const Ref<Texture>& GetWhiteTexture();
 
         // NOTE: Some of these pipelines are dependent on the assigned gameobject
-        static const Pipeline& GetGameObjectsPipeline();
+        // Pipelines
+        static const Pipeline& GetPipeline(const ShadingModel& shadingModel);
+        static const Pipeline& GetGameObjectsPipeline();  // For the materials which don't choose their own pipeline
         static const Pipeline& GetSkyboxPipeline();
         static const Pipeline& GetGizmosPipeline();
 

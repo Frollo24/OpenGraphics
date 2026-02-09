@@ -24,6 +24,7 @@
 #include "OpenEngine/Render/RenderEntity.h"
 #include "OpenEngine/Render/RenderCamera.h"
 #include "OpenEngine/Render/RenderSystem.h"
+#include "OpenEngine/Render/RenderingData.h"
 
 // Scene elements
 #include "OpenEngine/Scene/Scene.h"

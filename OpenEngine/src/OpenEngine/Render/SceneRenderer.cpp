@@ -8,6 +8,11 @@
 
 namespace OpenGraphics
 {
+    static const Pipeline& GetMaterialPipeline(const Material& material)
+    {
+        return material.RenderPipeline ? *material.RenderPipeline : RenderingData::GetGameObjectsPipeline();
+    }
+
     SceneRenderer::SceneRenderer(const Scene* scene, const bool leftHanded)
         : m_Scene(const_cast<Scene*>(scene)), m_IsLeftHanded(leftHanded)
     {
@@ -101,6 +106,10 @@ namespace OpenGraphics
 
     void SceneRenderer::SetPipeline(const Pipeline& pipeline)
     {
+        if (&pipeline == m_SelectedPipeline)
+            return;
+
+        m_SelectedPipeline = const_cast<Pipeline*>(&pipeline);
         m_SelectedShader = pipeline.GetShader();
         pipeline.Bind();
     }
@@ -108,6 +117,7 @@ namespace OpenGraphics
     void SceneRenderer::BeginCamera(const RenderCamera& renderCamera)
     {
         m_SelectedCamera = const_cast<RenderCamera*>(&renderCamera);
+        m_SelectedPipeline = nullptr;
 
         CameraData cameraData{};
         cameraData.View = renderCamera.GetView();
@@ -160,27 +170,41 @@ namespace OpenGraphics
         }
     }
 
-    void SceneRenderer::DrawModel(const Model& model, const Transform& transform) const
+    void SceneRenderer::DrawModel(const Model& model, const Transform& transform)
     {
+        // PrepareTransform(transform);
+
+        const Pipeline* preparedPipeline = nullptr;
+        const Material* preparedMaterial = nullptr;
         for (const auto& mesh : model.GetMeshes())
-            DrawMesh(mesh, transform, *model.GetMaterial(mesh.GetMaterialIndex()));
-
-#if 0
-        std::unordered_multimap<Material, const Mesh&> mesh_drawings;
-
-        for (const auto& mesh: model.GetMeshes())
         {
-            mesh_drawings.insert(decltype(mesh_drawings)::value_type(mesh.GetMaterial(), mesh));
-        }
+            if (const Material* material = model.GetMaterial(mesh.GetMaterialIndex()).Get();
+                material != preparedMaterial)
+            {
+                if (const Pipeline* pipeline = &GetMaterialPipeline(*material); pipeline != preparedPipeline)
+                {
+                    SetPipeline(*pipeline);
+                    PrepareTransform(transform);
+                    preparedPipeline = pipeline;
+                }
 
-        for (const auto& [material, mesh]: mesh_drawings)
-        {
-            DrawMesh(mesh, transform, material);
+                PrepareMaterial(*material);
+                preparedMaterial = material;
+            }
+
+            mesh.Render();
         }
-#endif
     }
 
-    void SceneRenderer::DrawMesh(const Mesh& mesh, const Transform& transform, const Material& material) const
+    void SceneRenderer::DrawMesh(const Mesh& mesh, const Transform& transform, const Material& material)
+    {
+        SetPipeline(GetMaterialPipeline(material));
+        PrepareTransform(transform);
+        PrepareMaterial(material);
+        mesh.Render();
+    }
+
+    void SceneRenderer::PrepareTransform(const Transform& transform) const
     {
         Matrix4x4 model = transform.GetModelMatrix();
         Matrix4x4 view = m_SelectedCamera->GetView();
@@ -198,6 +222,16 @@ namespace OpenGraphics
         const Matrix4x4 normalView = modelView.Inverse().Transpose();
         const Matrix4x4 normalViewProj = modelViewProj.Inverse().Transpose();
 
+        m_SelectedShader->SetMat4("u_Model", model);
+        m_SelectedShader->SetMat4("u_ModelView", modelView);
+        m_SelectedShader->SetMat4("u_ModelViewProj", modelViewProj);
+        m_SelectedShader->SetMat4("u_Normal", normal);
+        m_SelectedShader->SetMat4("u_NormalView", normalView);
+        m_SelectedShader->SetMat4("u_NormalViewProj", normalViewProj);
+    }
+
+    void SceneRenderer::PrepareMaterial(const Material& material) const
+    {
         const Color mainColor = material.MainColor;
         const Color specularColor = material.GetColor("_SpecularColor");
         const Color emissiveColor = material.GetColor("_EmissiveColor");
@@ -210,12 +244,6 @@ namespace OpenGraphics
         RenderingData::GetWhiteTexture()->BindTextureUnit(1);
         RenderingData::GetWhiteTexture()->BindTextureUnit(2);
 
-        m_SelectedShader->SetMat4("u_Model", model);
-        m_SelectedShader->SetMat4("u_ModelView", modelView);
-        m_SelectedShader->SetMat4("u_ModelViewProj", modelViewProj);
-        m_SelectedShader->SetMat4("u_Normal", normal);
-        m_SelectedShader->SetMat4("u_NormalView", normalView);
-        m_SelectedShader->SetMat4("u_NormalViewProj", normalViewProj);
         m_SelectedShader->SetColor("u_MainColor", mainColor);
         m_SelectedShader->SetColor("u_Material.diffuseColor", mainColor);
         m_SelectedShader->SetColor("u_Material.specularColor", specularColor);
@@ -223,6 +251,5 @@ namespace OpenGraphics
         m_SelectedShader->SetColor("u_Material.baseColor", mainColor);
         m_SelectedShader->SetFloat("u_Material.metallic", metallic);
         m_SelectedShader->SetFloat("u_Material.roughness", roughness);
-        mesh.Render();
     }
 }

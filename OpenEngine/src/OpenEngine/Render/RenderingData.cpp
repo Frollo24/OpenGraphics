@@ -26,8 +26,7 @@ namespace OpenGraphics
     static RenderingDataImpl* s_RenderingData = nullptr;
 
     // GameObjects
-    static Ref<Shader> s_ModelShader = nullptr;
-    static Pipeline* s_ModelPipeline = nullptr;
+    static std::array<Pipeline*, static_cast<int>(ShadingModel::COUNT)> s_ModelPipelines = {};
 
     // Gizmos
     static Ref<Shader> s_VectorGizmoShader = nullptr;
@@ -41,24 +40,22 @@ namespace OpenGraphics
     static void LoadPipelines()
     {
 #pragma region GameObjects
-        ShaderSpecs modelVertexShader{};
-        modelVertexShader.Filepath = "assets/shaders/ModelShader.vert";
-        modelVertexShader.Filepath = "assets/shaders/BlinnPhong.vert";
-        modelVertexShader.Filepath = "assets/shaders/DisneyEpicPBR.vert";
-        modelVertexShader.Filepath = "assets/shaders/GoogleFilamentPBR.vert";
-        modelVertexShader.Filepath = "assets/shaders/DisneyBeckmannPBR.vert";
-        modelVertexShader.Type = ShaderType::Vertex;
-        ShaderSpecs modelFragmentShader{};
-        modelFragmentShader.Filepath = "assets/shaders/ModelShader.frag";
-        modelFragmentShader.Filepath = "assets/shaders/BlinnPhong.frag";
-        modelFragmentShader.Filepath = "assets/shaders/DisneyEpicPBR.frag";
-        modelFragmentShader.Filepath = "assets/shaders/GoogleFilamentPBR.frag";
-        modelFragmentShader.Filepath = "assets/shaders/DisneyBeckmannPBR.frag";
-        modelFragmentShader.Type = ShaderType::Fragment;
-        s_ModelShader = new Shader({modelVertexShader, modelFragmentShader});
 
-        PipelineState modelPipelineState{};
-        s_ModelPipeline = new Pipeline(modelPipelineState, s_ModelShader);
+        const std::array<std::string, static_cast<int>(ShadingModel::COUNT)> modelShaderNames = {
+            "BlinnPhong", "DisneyEpicPBR", "DisneyBeckmannPBR", "GoogleFilamentPBR"
+        };
+        for (size_t i = 0; i < modelShaderNames.size(); i++)
+        {
+            ShaderSpecs modelVertexShader{};
+            modelVertexShader.Filepath = "assets/shaders/" + modelShaderNames[i] + ".vert";
+            modelVertexShader.Type = ShaderType::Vertex;
+            ShaderSpecs modelFragmentShader{};
+            modelFragmentShader.Filepath = "assets/shaders/" + modelShaderNames[i] + ".frag";
+            modelFragmentShader.Type = ShaderType::Fragment;
+            const Ref<Shader> modelShader = new Shader({modelVertexShader, modelFragmentShader});
+            PipelineState modelPipelineState{};
+            s_ModelPipelines[i] = new Pipeline(modelPipelineState, modelShader);
+        }
 #pragma endregion
 
 #pragma region Skybox
@@ -104,8 +101,8 @@ namespace OpenGraphics
     static void UnloadPipelines()
     {
 #pragma region GameObjects
-        s_ModelShader = nullptr;
-        delete s_ModelPipeline;
+        for (const Pipeline* pipeline : s_ModelPipelines)
+            delete pipeline;
 #pragma endregion
 
 #pragma region Skybox
@@ -266,9 +263,14 @@ namespace OpenGraphics
         return s_RenderingData->WhiteTexture;
     }
 
+    const Pipeline& RenderingData::GetPipeline(const ShadingModel& shadingModel)
+    {
+        return *s_ModelPipelines[static_cast<int>(shadingModel)];
+    }
+
     const Pipeline& RenderingData::GetGameObjectsPipeline()
     {
-        return *s_ModelPipeline;
+        return GetPipeline(ShadingModel::DisneyBeckmann);
     }
 
     const Pipeline& RenderingData::GetSkyboxPipeline()

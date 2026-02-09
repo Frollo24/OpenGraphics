@@ -4,6 +4,7 @@
 
 #include "OpenEngine/Math/Vector4D.h"
 #include "OpenEngine/Math/Color.h"
+#include "OpenEngine/Render/Pipeline.h"
 
 namespace OpenGraphics
 {
@@ -38,6 +39,7 @@ namespace OpenGraphics
     {
         std::string Name;
         Color MainColor;
+        const Pipeline* RenderPipeline = nullptr;
         std::unordered_map<std::string, MaterialProperty> Properties;
 
         [[nodiscard]] float GetFloat(const std::string& name) const;

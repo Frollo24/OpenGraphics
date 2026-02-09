@@ -16,7 +16,7 @@ namespace OpenGraphics
         static void Shutdown();
 
         inline static RenderWorkflow* ActiveRenderWorkflow() { return s_RenderWorkflow; }
-        inline static const SceneRenderer* ActiveSceneRenderer() { return s_SceneRenderer; }
+        inline static SceneRenderer* ActiveSceneRenderer() { return s_SceneRenderer; }
 
     private:
         // NOTE: this should later be a RenderWorflowAsset that can be

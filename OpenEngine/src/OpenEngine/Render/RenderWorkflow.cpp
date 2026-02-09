@@ -23,9 +23,6 @@ namespace OpenGraphics
 
     void RenderWorkflow::DrawGameObjects(const RenderCamera& camera) const
     {
-        // NOTE: This should be called per material type
-        m_SceneRenderer->SetPipeline(RenderingData::GetGameObjectsPipeline());
-
         for (const auto scene = m_SceneRenderer->GetScene();
             const auto& gameObject : scene->GetGameObjects())
             gameObject->OnRender();
@@ -33,8 +30,7 @@ namespace OpenGraphics
 
     void RenderWorkflow::DrawSkybox(const RenderCamera& camera) const
     {
-        const auto& skyboxPipeline = RenderingData::GetSkyboxPipeline();
-        skyboxPipeline.Bind();
+        m_SceneRenderer->SetPipeline(RenderingData::GetSkyboxPipeline());
         RenderingData::GetSkyboxCubemapTexture()->BindTextureUnit(0);
 
         if (m_SceneRenderer->IsLeftHanded())
@@ -61,7 +57,7 @@ namespace OpenGraphics
         RenderCommand::SetViewport(0, 500, 100, 100);
 
         const auto& gizmosPipeline = RenderingData::GetGizmosPipeline();
-        gizmosPipeline.Bind();
+        m_SceneRenderer->SetPipeline(gizmosPipeline);
 
         Matrix4x4 vectorModel = Matrix4x4::identity;
         if (m_SceneRenderer->IsLeftHanded())
