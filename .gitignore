@@ -37,3 +37,6 @@ build/
 *.exe
 *.out
 *.app
+
+# Sandbox assets (.obj files here correspond to Wavefront OBJ models)
+!Sandbox/assets/models/*.obj
