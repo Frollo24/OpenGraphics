@@ -62,6 +62,10 @@ public:
         m_SphereGameObject->GetTransform()->Scale(Vector3D(.75f, .75f, .75f));
         const auto starGameObject = new GameObject(Vector3D(0, 0, 2), m_SphereGameObject->GetTransform());
         starGameObject->GetTransform()->Rotate(Vector3D::left, 15);
+        const auto spiderGameObject = new GameObject(Vector3D(0, 1, 0));
+        spiderGameObject->GetTransform()->Rotate(Vector3D::right, 45);
+        spiderGameObject->GetTransform()->Rotate(Vector3D::up, 90);
+        spiderGameObject->GetTransform()->Scale(Vector3D::one * 0.01f);
 
         const auto sphereRenderComponent = m_SphereGameObject->AddComponent<ModelRenderComponent>();
         Model* sphereModel = new Model("assets/models/Sphere.obj");
@@ -82,6 +86,32 @@ public:
         starMaterial->SetFloat("_Metallic", 0.85f);
         starMaterial->SetFloat("_Roughness", 0.25f);
         starRenderComponent->SetModel(starModel);
+
+        const auto spiderRenderComponent = spiderGameObject->AddComponent<ModelRenderComponent>();
+        Model* spiderModel = new Model("assets/models/spider.obj");
+        Logger::Debug("Spider Materials: {}", spiderModel->GetMaterials().size());
+#if 0
+        for (const auto& material: spiderModel->GetMaterials())
+        {
+            Logger::Trace("Spider material name: {}", material->Name);
+            Logger::Trace("Spider material color: (R:{},G:{},B:{},A:{})",
+                material->MainColor.r,
+                material->MainColor.g,
+                material->MainColor.b,
+                material->MainColor.a
+            );
+        }
+#endif
+
+        const Color spiderBody = Color(0.5f, 0.25f, 0.1f, 1.0f);
+        const Color spiderFangs = Color::white;
+        const Color spiderEyes = Color::yellow;
+
+        // spiderModel->GetMaterial(0)->MainColor = spiderBody;
+        // spiderModel->GetMaterial(1)->MainColor = spiderBody;
+        // spiderModel->GetMaterial(2)->MainColor = spiderFangs;
+        // spiderModel->GetMaterial(3)->MainColor = spiderEyes;
+        spiderRenderComponent->SetModel(spiderModel);
 
         const auto dirLightGameObject = new GameObject(Vector3D(4.0f, 1.0f, 2.5f));
         const auto dirLightComponent = dirLightGameObject->AddComponent<LightComponent>();
@@ -117,6 +147,7 @@ public:
 
         m_Scene->AddGameObject(m_SphereGameObject);
         m_Scene->AddGameObject(starGameObject);
+        m_Scene->AddGameObject(spiderGameObject);
         m_Scene->AddGameObject(dirLightGameObject);
         m_Scene->AddGameObject(pointLightGameObject);
         m_Scene->AddGameObject(spotLightGameObject);

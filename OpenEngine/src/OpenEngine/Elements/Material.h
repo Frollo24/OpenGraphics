@@ -5,6 +5,7 @@
 #include "OpenEngine/Math/Vector4D.h"
 #include "OpenEngine/Math/Color.h"
 #include "OpenEngine/Render/Pipeline.h"
+#include "OpenEngine/Render/Texture.h"
 
 namespace OpenGraphics
 {
@@ -14,15 +15,17 @@ namespace OpenGraphics
         Float,
         Vector,
         Color,
+        Texture
     };
 
     static std::string_view MaterialPropertyTypeToString(const MaterialPropertyType type)
     {
         switch (type)
         {
-            case MaterialPropertyType::Float: return  "MaterialPropertyType::Float";
-            case MaterialPropertyType::Vector: return "MaterialPropertyType::Vector";
-            case MaterialPropertyType::Color: return  "MaterialPropertyType::Color";
+            case MaterialPropertyType::Float:   return "MaterialPropertyType::Float";
+            case MaterialPropertyType::Vector:  return "MaterialPropertyType::Vector";
+            case MaterialPropertyType::Color:   return "MaterialPropertyType::Color";
+            case MaterialPropertyType::Texture: return "MaterialPropertyType::Texture";
             default:
                 return "MaterialPropertyType::Unknown";
         }
@@ -32,7 +35,7 @@ namespace OpenGraphics
     {
         std::string Key;
         MaterialPropertyType Type = MaterialPropertyType::Unknown;
-        std::variant<float, Vector4D, Color> Value;
+        std::variant<float, Vector4D, Color, Ref<Texture>> Value;
     };
 
     struct OPEN_API Material
@@ -45,10 +48,12 @@ namespace OpenGraphics
         [[nodiscard]] float GetFloat(const std::string& name) const;
         [[nodiscard]] Vector4D GetVector(const std::string& name) const;
         [[nodiscard]] Color GetColor(const std::string& name) const;
+        [[nodiscard]] Ref<Texture> GetTexture(const std::string& name) const;
 
         void SetFloat(const std::string& name, const float& value);
         void SetVector(const std::string& name, const Vector4D& vector);
         void SetColor(const std::string& name, const Color& color);
+        void SetTexture(const std::string& name, const Ref<Texture>& texture);
 
         inline bool operator==(const Material& other) const
         {

@@ -4,6 +4,7 @@
 #include "OpenEngine/Math/Color.h"
 #include "OpenEngine/Math/Vector4D.h"
 #include "OpenEngine/Math/Matrix4x4.h"
+#include "OpenEngine/Render/VertexArray.h"
 
 typedef int GLint;
 
@@ -19,8 +20,22 @@ namespace OpenGraphics
 
     struct ShaderSpecs
     {
-        std::string Filepath = "";
+        std::string Filepath;
         ShaderType Type = ShaderType::None;
+    };
+
+    // Member of the "u_Material" uniform, and the material property which gives its value
+    struct ShaderProperty
+    {
+        std::string UniformName;  // Corresponds to (e.g.) u_Material.specularColor
+        std::string PropertyName; // Corresponds to (e.g.) _SpecularColor
+        ShaderDataType Type = ShaderDataType::None;
+    };
+
+    struct ShaderTexture
+    {
+        std::string PropertyName;
+        uint32_t TextureUnit = 0;
     };
 
     using ShaderStringMap = std::unordered_map<ShaderType, std::string>;
@@ -37,13 +52,18 @@ namespace OpenGraphics
         void SetColor(const std::string& name, const Color& color) const;
         void SetMat4(const std::string& name, const Matrix4x4& matrix) const;
 
+        [[nodiscard]] inline const std::vector<ShaderProperty>& GetMaterialProperties() const { return m_MaterialProperties; }
+        [[nodiscard]] inline const std::vector<ShaderTexture>& GetMaterialTextures() const { return m_MaterialTextures; }
         [[nodiscard]] inline uint32_t GetRendererID() const { return m_RendererID; }
 
     private:
+        void FindMaterialUniforms();
         GLint GetUniformLocation(const std::string& name) const;
 
     private:
         mutable std::unordered_map<std::string, GLint> m_UniformLocationCache;
+        std::vector<ShaderProperty> m_MaterialProperties;
+        std::vector<ShaderTexture> m_MaterialTextures;
         uint32_t m_RendererID = 0;
     };
 

@@ -82,3 +82,10 @@ Contributions, ideas, and feedback are welcome. If you'd like to propose changes
 ## 📝 License
 
 This project currently has no formal license. You are free to clone, modify, and fork it as you wish, provided proper credit is given to the author.
+
+### Third-party assets
+- **Spider model** (`Sandbox/assets/models/spider.obj`, `spider.mtl` and its textures):
+  created by or provided through the ZFXCE team (ZFX-Community-Engine), obtained from the
+  [Open Asset Import Library (assimp)](https://github.com/assimp/assimp) test models.
+  The individual artist, the exact license and the origin of the textures are not documented.
+  These files are not covered by this project's terms; all rights remain with their authors.

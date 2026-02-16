@@ -172,6 +172,8 @@ namespace OpenGraphics
 
     void SceneRenderer::DrawModel(const Model& model, const Transform& transform)
     {
+        // NOTE: this was enough when every material shared the same pipeline. Uniforms belong to each shader, so now
+        // the matrices are uploaded inside the loop, every time the pipeline changes
         // PrepareTransform(transform);
 
         const Pipeline* preparedPipeline = nullptr;
@@ -184,6 +186,7 @@ namespace OpenGraphics
                 if (const Pipeline* pipeline = &GetMaterialPipeline(*material); pipeline != preparedPipeline)
                 {
                     SetPipeline(*pipeline);
+                    // Every time the pipeline changes, the new shader needs them again
                     PrepareTransform(transform);
                     preparedPipeline = pipeline;
                 }
@@ -232,24 +235,36 @@ namespace OpenGraphics
 
     void SceneRenderer::PrepareMaterial(const Material& material) const
     {
-        const Color mainColor = material.MainColor;
-        const Color specularColor = material.GetColor("_SpecularColor");
-        const Color emissiveColor = material.GetColor("_EmissiveColor");
+        for (const auto& [uniformName, propertyName, type] : m_SelectedShader->GetMaterialProperties())
+        {
+            // NOTE: a property that the material doesn't have is uploaded as zero. If it was skipped, the shader
+            // would keep the value of the last material that used it
+            switch (type)
+            {
+                case ShaderDataType::Float:
+                    m_SelectedShader->SetFloat(uniformName, material.GetFloat(propertyName));
+                    break;
+                case ShaderDataType::Float4:
+                    if (const auto property = material.Properties.find(propertyName);
+                        property != material.Properties.end() && property->second.Type == MaterialPropertyType::Vector)
+                        m_SelectedShader->SetFloat4(uniformName, material.GetVector(propertyName));
+                    else
+                        m_SelectedShader->SetColor(uniformName, material.GetColor(propertyName));
+                    break;
+                default:
+                    break;
+            }
+        }
 
-        const float metallic = material.GetFloat("_Metallic");
-        const float roughness = material.GetFloat("_Roughness");
+        // The main color is not a property, and each shading model gives it a different name
+        m_SelectedShader->SetColor("u_MainColor", material.MainColor);
+        m_SelectedShader->SetColor("u_Material.diffuseColor", material.MainColor);
+        m_SelectedShader->SetColor("u_Material.baseColor", material.MainColor);
 
-        // NOTE: This should be a property of any material instance
-        RenderingData::GetWhiteTexture()->BindTextureUnit(0);
-        RenderingData::GetWhiteTexture()->BindTextureUnit(1);
-        RenderingData::GetWhiteTexture()->BindTextureUnit(2);
-
-        m_SelectedShader->SetColor("u_MainColor", mainColor);
-        m_SelectedShader->SetColor("u_Material.diffuseColor", mainColor);
-        m_SelectedShader->SetColor("u_Material.specularColor", specularColor);
-        m_SelectedShader->SetColor("u_Material.emissiveColor", emissiveColor);
-        m_SelectedShader->SetColor("u_Material.baseColor", mainColor);
-        m_SelectedShader->SetFloat("u_Material.metallic", metallic);
-        m_SelectedShader->SetFloat("u_Material.roughness", roughness);
+        for (const auto& [propertyName, textureUnit] : m_SelectedShader->GetMaterialTextures())
+        {
+            const Ref<Texture> texture = material.GetTexture(propertyName);
+            (texture ? texture : RenderingData::GetWhiteTexture())->BindTextureUnit(textureUnit);
+        }
     }
 }

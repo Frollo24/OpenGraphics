@@ -55,5 +55,8 @@ namespace OpenGraphics
         glEnable(GL_FRAMEBUFFER_SRGB);
         glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
         glEnable(GL_PROGRAM_POINT_SIZE);
+
+        // The rows of an image come one after another, but OpenGL expects each one to start at a multiple of 4 bytes
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
     }
 }

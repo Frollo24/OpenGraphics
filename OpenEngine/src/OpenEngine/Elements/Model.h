@@ -56,6 +56,9 @@ namespace OpenGraphics
         Material ProcessMaterial(const aiMaterial* material, const aiScene* scene) const;
         Material ProcessDefaultMaterial(const aiMaterial* material, const aiScene* scene) const;
 
+        void LoadTextures(const aiMaterial* material, const aiScene* scene, Material& modelMaterial) const;
+        Ref<Texture> LoadTexture(std::string file, const aiScene* scene) const;
+
     private:
         std::string m_Path;
         std::vector<Mesh> m_Meshes;

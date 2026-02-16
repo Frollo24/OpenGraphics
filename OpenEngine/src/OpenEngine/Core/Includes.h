@@ -15,6 +15,7 @@
 #include <cassert>
 #include <ctime>
 #include <cstdlib>
+#include <filesystem>
 #include <limits>
 #include <memory>
 #include <random>

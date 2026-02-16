@@ -4,6 +4,8 @@
 #include <glad/glad.h>
 #include <glm/gtc/type_ptr.hpp>
 
+#include "VertexArray.h"
+
 namespace OpenGraphics
 {
     static GLenum ShaderTypeToGLenum(const ShaderType type)
@@ -32,6 +34,18 @@ namespace OpenGraphics
     		default:
     			return "";
     	}
+    }
+
+	static ShaderDataType GLenumToShaderDataType(const GLenum type)
+    {
+	    switch (type)
+	    {
+	    	case GL_FLOAT:      return ShaderDataType::Float;
+	    	case GL_FLOAT_VEC4: return ShaderDataType::Float4;
+
+	    	default:
+	    		return ShaderDataType::None;
+	    }
     }
 
 	static std::string ReadFile(const std::string& filepath)
@@ -178,11 +192,51 @@ namespace OpenGraphics
     		sources[shaderType] = source;
     	}
     	m_RendererID = Compile(sources);
+    	FindMaterialUniforms();
     }
 
     Shader::~Shader()
 	{
     	glDeleteProgram(m_RendererID);
+    }
+
+    void Shader::FindMaterialUniforms()
+	{
+    	constexpr std::string_view MATERIAL_PREFIX = "u_Material.";
+
+    	GLint uniformCount = 0;
+    	glGetProgramiv(m_RendererID, GL_ACTIVE_UNIFORMS, &uniformCount);
+    	for (GLint i = 0; i < uniformCount; i++)
+    	{
+    		std::array<GLchar, 128> uniform{};
+    		GLint size = 0;
+    		GLenum type = 0;
+    		glGetActiveUniform(m_RendererID, i, static_cast<GLsizei>(uniform.size()),
+    			nullptr, &size, &type, uniform.data());
+
+    		const std::string name = uniform.data();
+    		if (type == GL_SAMPLER_2D)
+    		{
+				GLint textureUnit = 0;
+    			glGetUniformiv(m_RendererID, GetUniformLocation(name), &textureUnit);
+    			// Removes the 'u' prefix, so u_SpecularTexture becomes _SpecularTexture
+    			m_MaterialTextures.push_back({name.substr(1), static_cast<uint32_t>(textureUnit)});
+    		}
+    		else if (name.starts_with(MATERIAL_PREFIX))
+    		{
+    			const ShaderDataType propertyType = GLenumToShaderDataType(type);
+    			if (propertyType == ShaderDataType::None)
+    			{
+    				Logger::Warn("{} has a type that materials don't support", name);
+    				continue;
+    			}
+
+				// u_Material.specularColor -> _SpecularColor
+				std::string propertyName = "_" + name.substr(MATERIAL_PREFIX.size());
+    			propertyName[1] = static_cast<char>(std::toupper(propertyName[1]));
+    			m_MaterialProperties.push_back({name, propertyName, propertyType});
+    		}
+    	}
     }
 
     GLint Shader::GetUniformLocation(const std::string& name) const

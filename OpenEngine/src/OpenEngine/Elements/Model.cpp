@@ -6,8 +6,41 @@
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 
+#include "OpenEngine/Asset/TextureImporter.h"
+#include "OpenEngine/Render/RenderingData.h"
+
 namespace OpenGraphics
 {
+    struct TextureProperty
+    {
+        aiTextureType Type = aiTextureType_NONE;
+        const char* PropertyName = "";
+    };
+
+    static constexpr std::array s_TextureProperties = {
+        TextureProperty{aiTextureType_DIFFUSE,           "_DiffuseTexture"},
+        TextureProperty{aiTextureType_BASE_COLOR,        "_BaseColorTexture"},
+        // Both are the main texture, so each one also fills the other if the file doesn't have it
+        TextureProperty{aiTextureType_BASE_COLOR,        "_DiffuseTexture"},
+        TextureProperty{aiTextureType_DIFFUSE,           "_BaseColorTexture"},
+        TextureProperty{aiTextureType_SPECULAR,          "_SpecularTexture"},
+        TextureProperty{aiTextureType_SHININESS,         "_ShininessTexture"},
+        TextureProperty{aiTextureType_METALNESS,         "_MetallicTexture"},
+        TextureProperty{aiTextureType_DIFFUSE_ROUGHNESS, "_RoughnessTexture"},
+        TextureProperty{aiTextureType_NORMALS,           "_NormalTexture"},
+        TextureProperty{aiTextureType_HEIGHT,            "_HeightTexture"},
+        TextureProperty{aiTextureType_DISPLACEMENT,      "_DisplacementTexture"},
+        TextureProperty{aiTextureType_EMISSIVE,          "_EmissiveTexture"},
+        TextureProperty{aiTextureType_AMBIENT,           "_AmbientTexture"},
+        TextureProperty{aiTextureType_AMBIENT_OCCLUSION, "_OcclusionTexture"},
+        TextureProperty{aiTextureType_LIGHTMAP,          "_OcclusionTexture"},  // The one used by glTF
+        TextureProperty{aiTextureType_OPACITY,           "_OpacityTexture"},
+        TextureProperty{aiTextureType_REFLECTION,        "_ReflectionTexture"},
+        TextureProperty{aiTextureType_SHEEN,             "_SheenTexture"},
+        TextureProperty{aiTextureType_CLEARCOAT,         "_ClearcoatTexture"},
+        TextureProperty{aiTextureType_TRANSMISSION,      "_TransmissionTexture"},
+    };
+
     Mesh::Mesh(const std::vector<Vertex> &vertices, const std::vector<uint32_t> &indices, const Material& material, const uint32_t materialIndex)
         : m_Vertices(vertices), m_Indices(indices), m_Material(material), m_MaterialIndex(materialIndex),
         m_RenderEntity(RenderEntity(vertices, indices))
@@ -31,7 +64,7 @@ namespace OpenGraphics
     {
         Assimp::Importer import;
         const aiScene* scene = import.ReadFile(path,
-            aiProcess_Triangulate | aiProcess_FlipUVs | aiProcess_GenSmoothNormals | aiProcess_CalcTangentSpace |
+            aiProcess_Triangulate | aiProcess_GenSmoothNormals | aiProcess_CalcTangentSpace |
             aiProcess_RemoveRedundantMaterials);
 
         if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode)
@@ -149,6 +182,7 @@ namespace OpenGraphics
                 material->Get(AI_MATKEY_BASE_COLOR, baseColor);
                 material->Get(AI_MATKEY_METALLIC_FACTOR, metallic);
                 material->Get(AI_MATKEY_ROUGHNESS_FACTOR, roughness);
+                modelMaterial.RenderPipeline = &RenderingData::GetPipeline(ShadingModel::DisneyBeckmann);
                 modelMaterial.MainColor = Color(baseColor.r, baseColor.g, baseColor.b);
                 modelMaterial.SetFloat("_Metallic", metallic);
                 modelMaterial.SetFloat("_Roughness", roughness);
@@ -163,6 +197,7 @@ namespace OpenGraphics
                 material->Get(AI_MATKEY_COLOR_SPECULAR, specular);
                 material->Get(AI_MATKEY_COLOR_EMISSIVE, emissive);
                 material->Get(AI_MATKEY_SHININESS, shininess);
+                modelMaterial.RenderPipeline = &RenderingData::GetPipeline(ShadingModel::BlinnPhong);
                 modelMaterial.MainColor = Color(diffuse.r, diffuse.g, diffuse.b);
                 modelMaterial.SetColor("_SpecularColor", Color(specular.r, specular.g, specular.b));
                 modelMaterial.SetColor("_EmissiveColor", Color(emissive.r, emissive.g, emissive.b));
@@ -176,6 +211,7 @@ namespace OpenGraphics
                 modelMaterial.MainColor = Color(matColor.r, matColor.g, matColor.b);
         }
 
+        LoadTextures(material, scene, modelMaterial);
         return modelMaterial;
     }
 
@@ -207,5 +243,45 @@ namespace OpenGraphics
         }
 
         return defaultMaterial;
+    }
+
+    void Model::LoadTextures(const aiMaterial* material, const aiScene* scene, Material& modelMaterial) const
+    {
+        for (const auto& [type, propertyName] : s_TextureProperties)
+        {
+            aiString file;
+            if (modelMaterial.Properties.contains(propertyName) || material->GetTexture(type, 0, &file) != aiReturn_SUCCESS)
+                continue;
+
+            if (const Ref<Texture> texture = LoadTexture(file.C_Str(), scene))
+                modelMaterial.SetTexture(propertyName, texture);
+        }
+    }
+
+    Ref<Texture> Model::LoadTexture(std::string file, const aiScene* scene) const
+    {
+        std::ranges::replace(file, '\\', '/');
+        const std::filesystem::path texturePath = std::filesystem::path{m_Path}.parent_path() / file;
+
+        // Load texture
+        const auto textureData = TextureImporter::LoadImage(texturePath.lexically_normal().generic_string());
+        if (!textureData.Data)
+        {
+            Logger::Error("Texture {} couldn't be loaded", texturePath.lexically_normal().generic_string());
+            return nullptr;
+        }
+
+        const TextureDescription desc {
+            .ImageExtent = {textureData.Width, textureData.Height},
+            .ImageType = ImageType::Image2D,
+            .ImageFormat = textureData.Format,
+            .GenerateMipmaps = true
+        };
+
+        Ref<Texture> texture = CreateRef<Texture>(desc);
+        texture->SetData(textureData.Data);
+
+        TextureImporter::FreeImageData(textureData.Data);
+        return texture;
     }
 }
