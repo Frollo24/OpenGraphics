@@ -38,8 +38,8 @@ vec3 LightGoogleFilamentWorld(Light light, GoogleFilamentSurfaceData surface, ve
     float HdotV = max(dot(H, V), 0.0);
 
     // PBR parameters
-    float D = DistributionAshikhmin(NdotH, roughness);
-    float G = GeometryNeubelt(NdotV, NdotL);
+    float D = DistributionGGX(NdotH, roughness);
+    float Vis = VisibilitySmithGGXCorrelated(NdotV, NdotL, roughness);
     vec3 F = FresnelSchlick(HdotV, F0);
 
     // Diffuse component
@@ -47,8 +47,7 @@ vec3 LightGoogleFilamentWorld(Light light, GoogleFilamentSurfaceData surface, ve
     vec3 diffuse = (1.0 - metallic) * baseColor * DiffuseOrenNayar(NdotV, NdotL, phiDiff, roughness);
 
     // Specular component
-    vec3 specular = D * G * F;
-    specular /= max(4.0 * NdotV * NdotL, M_EPSILON); // Prevent division by zero
+    vec3 specular = D * Vis * F; // Vis already includes the 1 / (4 * NdotV * NdotL) factor of the Cook-Torrance BRDF
 
     // Incoming radiance
     vec3 radiance = light.color * light.intensity * light.attenuation * NdotL;

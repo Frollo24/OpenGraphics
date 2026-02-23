@@ -17,6 +17,7 @@ struct Material {
     vec4 diffuseColor;
     vec4 specularColor;
     vec4 emissiveColor;
+    float shininess;
 };
 
 uniform Material u_Material;
@@ -34,17 +35,20 @@ void main() {
     blinnPhongData.diffuse = texture(u_DiffuseTexture, v_TexCoord).rgb * u_Material.diffuseColor.rgb;
     blinnPhongData.specular = texture(u_SpecularTexture, v_TexCoord).rgb * u_Material.specularColor.rgb;
     blinnPhongData.emissive = texture(u_EmissiveTexture, v_TexCoord).rgb * u_Material.emissiveColor.rgb;
-    blinnPhongData.glossiness = 1.0;
-
-    DirectionalLight light;
-    light.color = vec3(1.0);
-    light.intensity = 1.0;
-    light.direction = normalize(vec3(-1.0, -1.0, -1.0));
+    // Inverse of the exponent calculated in LightBlinnPhongWorld: shininess = pow(2.0, 10.0 * glossiness + 1.0)
+    blinnPhongData.glossiness = clamp((log2(max(u_Material.shininess, 2.0)) - 1.0) / 10.0, 0.0, 1.0);
 
     vec3 finalColor = vec3(0.0);
     finalColor += AmbientBlinnPhong(blinnPhongData);
-    finalColor += DirectionalLightBlinnPhongWorld(light, blinnPhongData, v_WorldPosition, normalWS);
+    for (int i = 0; i < u_DirectionalLightCount; i++)
+        finalColor += DirectionalLightBlinnPhongWorld(u_DirectionalLights[i], blinnPhongData, v_WorldPosition, normalWS);
+    for (int i = 0; i < u_PointLightCount; i++)
+        finalColor += PointLightBlinnPhongWorld(u_PointLights[i], blinnPhongData, v_WorldPosition, normalWS);
+    for (int i = 0; i < u_SpotLightCount; i++)
+        finalColor += SpotLightBlinnPhongWorld(u_SpotLights[i], blinnPhongData, v_WorldPosition, normalWS);
     finalColor += EmissiveBlinnPhongWorld(blinnPhongData, v_WorldPosition);
 
+    // TODO: make the HDR to 0..1 range conversion into separate functions
+    finalColor = finalColor / (finalColor + vec3(1.0));
     o_Color = vec4(finalColor, 1.0);
 }

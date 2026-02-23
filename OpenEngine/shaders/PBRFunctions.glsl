@@ -109,6 +109,21 @@ float GeometryBeckmann(float NdotV, float NdotL, float roughness) {
 
 
 // ============================================================
+// VISIBILITY FUNCTIONS
+// ============================================================
+
+// Height-correlated Smith visibility for GGX, as used by Google Filament
+// NOTE: this is G / (4 * NdotV * NdotL), so the specular term must not be divided by it again
+float VisibilitySmithGGXCorrelated(float NdotV, float NdotL, float roughness) {
+    // Heitz 2014, "Understanding the Masking-Shadowing Function in Microfacet-Based BRDFs"
+    float a2 = roughness * roughness;
+    float ggxV = NdotL * sqrt(NdotV * NdotV * (1.0 - a2) + a2);
+    float ggxL = NdotV * sqrt(NdotL * NdotL * (1.0 - a2) + a2);
+    return 0.5 / max(ggxV + ggxL, M_EPSILON); // Prevent division by zero
+}
+
+
+// ============================================================
 // FRESNEL APPROXIMATION FUNCTIONS
 // ============================================================
 

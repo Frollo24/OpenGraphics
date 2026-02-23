@@ -103,14 +103,17 @@ public:
         }
 #endif
 
-        const Color spiderBody = Color(0.5f, 0.25f, 0.1f, 1.0f);
-        const Color spiderFangs = Color::white;
-        const Color spiderEyes = Color::yellow;
+        if (constexpr bool EDIT_SPIDER_COLORS = false)
+        {
+            const Color spiderBody = Color(0.5f, 0.25f, 0.1f, 1.0f);
+            const Color spiderFangs = Color::white;
+            const Color spiderEyes = Color::yellow;
 
-        // spiderModel->GetMaterial(0)->MainColor = spiderBody;
-        // spiderModel->GetMaterial(1)->MainColor = spiderBody;
-        // spiderModel->GetMaterial(2)->MainColor = spiderFangs;
-        // spiderModel->GetMaterial(3)->MainColor = spiderEyes;
+            spiderModel->GetMaterial(0)->MainColor = spiderBody;
+            spiderModel->GetMaterial(1)->MainColor = spiderBody;
+            spiderModel->GetMaterial(2)->MainColor = spiderFangs;
+            spiderModel->GetMaterial(3)->MainColor = spiderEyes;
+        }
         spiderRenderComponent->SetModel(spiderModel);
 
         const auto dirLightGameObject = new GameObject(Vector3D(4.0f, 1.0f, 2.5f));
