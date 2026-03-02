@@ -12,6 +12,7 @@ namespace OpenGraphics
     {
         LightsData,
         CameraData,
+        TransformData,
         COUNT
     };
 

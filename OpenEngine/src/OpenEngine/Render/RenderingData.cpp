@@ -169,6 +169,13 @@ namespace OpenGraphics
         Buffer* cameraDataBuffer = new Buffer(cameraDataBufferDesc);
         s_RenderingData->UniformBuffers[1] = cameraDataBuffer;
 
+        BufferDescription transformDataBufferDesc{};
+        transformDataBufferDesc.Type = BufferType::Uniform;
+        transformDataBufferDesc.Size = sizeof(TransformData);
+        transformDataBufferDesc.Usage = BufferUsage::DynamicDraw;
+        Buffer* transformDataBuffer = new Buffer(transformDataBufferDesc);
+        s_RenderingData->UniformBuffers[2] = transformDataBuffer;
+
         // Common textures
         constexpr uint32_t black = 0x00000000;
         constexpr uint32_t white = 0xffffffff;

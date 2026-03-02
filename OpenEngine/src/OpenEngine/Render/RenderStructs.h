@@ -66,6 +66,17 @@ namespace OpenGraphics
         float _futureUse = 0.0f;
     };
 
+    struct TransformData
+    {
+        Matrix4x4 Model = Matrix4x4::identity;
+        Matrix4x4 ModelView = Matrix4x4::identity;
+        Matrix4x4 ModelViewProj = Matrix4x4::identity;
+        Matrix4x4 Normal = Matrix4x4::identity;
+        Matrix4x4 NormalView = Matrix4x4::identity;
+        Matrix4x4 NormalViewProj = Matrix4x4::identity;
+    };
+    static_assert(sizeof(TransformData) == 384);
+
     inline VertexAttribBinding GetRenderEntityVertexBinding()
     {
         return VertexAttribBinding{

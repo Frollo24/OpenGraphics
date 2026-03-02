@@ -2,12 +2,14 @@
 
 #include "Camera.glsl"
 
-uniform mat4 u_Model;
-uniform mat4 u_ModelView;
-uniform mat4 u_ModelViewProj;
-uniform mat4 u_Normal;
-uniform mat4 u_NormalView;
-uniform mat4 u_NormalViewProj;
+layout (std140, binding = UBO_TRANSFORM_DATA) uniform TransformData {
+    uniform mat4 u_Model;
+    uniform mat4 u_ModelView;
+    uniform mat4 u_ModelViewProj;
+    uniform mat4 u_Normal;
+    uniform mat4 u_NormalView;
+    uniform mat4 u_NormalViewProj;
+};
 
 uniform mat4 u_InverseModel;
 uniform mat4 u_InverseModelView;

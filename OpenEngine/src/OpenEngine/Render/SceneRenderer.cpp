@@ -134,6 +134,10 @@ namespace OpenGraphics
         Buffer& cameraDataBuffer = RenderingData::GetUniformBuffer(UBOBindingIndex::CameraData);
         cameraDataBuffer.SetData(0, sizeof(CameraData), &cameraData);
         RenderCommand::BindUniformBuffer(&cameraDataBuffer, static_cast<uint32_t>(UBOBindingIndex::CameraData));
+
+        // Its data is uploaded per object, in PrepareTransform
+        const Buffer& transformDataBuffer = RenderingData::GetUniformBuffer(UBOBindingIndex::TransformData);
+        RenderCommand::BindUniformBuffer(&transformDataBuffer, static_cast<uint32_t>(UBOBindingIndex::TransformData));
     }
 
     void SceneRenderer::EndCamera()
@@ -172,9 +176,7 @@ namespace OpenGraphics
 
     void SceneRenderer::DrawModel(const Model& model, const Transform& transform)
     {
-        // NOTE: this was enough when every material shared the same pipeline. Uniforms belong to each shader, so now
-        // the matrices are uploaded inside the loop, every time the pipeline changes
-        // PrepareTransform(transform);
+        PrepareTransform(transform);
 
         const Pipeline* preparedPipeline = nullptr;
         const Material* preparedMaterial = nullptr;
@@ -183,6 +185,9 @@ namespace OpenGraphics
             if (const Material* material = model.GetMaterial(mesh.GetMaterialIndex()).Get();
                 material != preparedMaterial)
             {
+                // NOTE: kept on purpose, along with preparedPipeline. The shaders which have loose matrices, instead of
+                // TransformData, will need them again every time the pipeline changes
+#if 0
                 if (const Pipeline* pipeline = &GetMaterialPipeline(*material); pipeline != preparedPipeline)
                 {
                     SetPipeline(*pipeline);
@@ -190,7 +195,9 @@ namespace OpenGraphics
                     PrepareTransform(transform);
                     preparedPipeline = pipeline;
                 }
+#endif
 
+                SetPipeline(GetMaterialPipeline(*material));
                 PrepareMaterial(*material);
                 preparedMaterial = material;
             }
@@ -225,6 +232,19 @@ namespace OpenGraphics
         const Matrix4x4 normalView = modelView.Inverse().Transpose();
         const Matrix4x4 normalViewProj = modelViewProj.Inverse().Transpose();
 
+        TransformData transformData{};
+        transformData.Model = model;
+        transformData.ModelView = modelView;
+        transformData.ModelViewProj = modelViewProj;
+        transformData.Normal = normal;
+        transformData.NormalView = normalView;
+        transformData.NormalViewProj = normalViewProj;
+
+        RenderingData::GetUniformBuffer(UBOBindingIndex::TransformData).SetData(0, sizeof(TransformData), &transformData);
+        return;
+
+        // TODO: move the lines below to their own function, for the shaders which have loose matrices. It must be
+        // called after SetPipeline, because those uniforms belong to each shader
         m_SelectedShader->SetMat4("u_Model", model);
         m_SelectedShader->SetMat4("u_ModelView", modelView);
         m_SelectedShader->SetMat4("u_ModelViewProj", modelViewProj);
