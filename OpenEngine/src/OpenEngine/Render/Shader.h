@@ -24,6 +24,12 @@ namespace OpenGraphics
         ShaderType Type = ShaderType::None;
     };
 
+    struct ShaderDefine
+    {
+        std::string Name;
+        std::string Value;
+    };
+
     // Member of the "u_Material" uniform, and the material property which gives its value
     struct ShaderProperty
     {
@@ -43,7 +49,7 @@ namespace OpenGraphics
     class OPEN_API Shader
     {
     public:
-        Shader(const std::vector<ShaderSpecs>& shaderFiles);
+        Shader(const std::vector<ShaderSpecs>& shaderFiles, const std::vector<ShaderDefine>& shaderDefines = {});
         ~Shader();
 
         void SetFloat(const std::string& name, const float& value) const;
@@ -55,9 +61,11 @@ namespace OpenGraphics
         [[nodiscard]] inline const std::vector<ShaderProperty>& GetMaterialProperties() const { return m_MaterialProperties; }
         [[nodiscard]] inline const std::vector<ShaderTexture>& GetMaterialTextures() const { return m_MaterialTextures; }
         [[nodiscard]] inline uint32_t GetRendererID() const { return m_RendererID; }
+        [[nodiscard]] inline bool HasLooseTransform() const { return m_HasLooseTransform; }
 
     private:
         void FindMaterialUniforms();
+        void FindTransformUniforms();
         GLint GetUniformLocation(const std::string& name) const;
 
     private:
@@ -65,6 +73,7 @@ namespace OpenGraphics
         std::vector<ShaderProperty> m_MaterialProperties;
         std::vector<ShaderTexture> m_MaterialTextures;
         uint32_t m_RendererID = 0;
+        bool m_HasLooseTransform = false;
     };
 
 }

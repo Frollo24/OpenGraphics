@@ -103,7 +103,7 @@ public:
         }
 #endif
 
-        if (constexpr bool EDIT_SPIDER_COLORS = false)
+        if constexpr (constexpr bool EDIT_SPIDER_COLORS = false)
         {
             const Color spiderBody = Color(0.5f, 0.25f, 0.1f, 1.0f);
             const Color spiderFangs = Color::white;

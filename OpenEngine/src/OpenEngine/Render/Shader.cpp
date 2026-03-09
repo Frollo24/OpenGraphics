@@ -107,6 +107,20 @@ namespace OpenGraphics
     	return finalSource.str();
     }
 
+	static std::string AddDefines(const std::string& source, const std::vector<ShaderDefine>& shaderDefines)
+    {
+	    std::stringstream definesSource;
+    	for (const auto& [name, value] : shaderDefines)
+    		definesSource << "#define " << name << ' ' << value << '\n';
+
+    	const size_t versionLineEnd = source.find('\n', source.find("#version"));
+    	OG_ASSERT(versionLineEnd != std::string::npos, "Shader without #version!");
+
+    	std::string result = source;
+    	result.insert(versionLineEnd + 1, definesSource.str());
+    	return result;
+    }
+
 	static GLuint Compile(const ShaderStringMap& shaderSources)
 	{
 		GLuint program = glCreateProgram();
@@ -181,18 +195,20 @@ namespace OpenGraphics
 		return program;
 	}
 
-    Shader::Shader(const std::vector<ShaderSpecs> &shaderFiles)
+    Shader::Shader(const std::vector<ShaderSpecs> &shaderFiles, const std::vector<ShaderDefine> &shaderDefines)
     {
     	ShaderStringMap sources{};
     	sources.reserve(shaderFiles.size());
     	for (const auto& [filepath, shaderType] : shaderFiles)
     	{
     		const std::string text = ReadFile(filepath);
-    		const std::string source = PreProcess(text);
+    		const std::string preprocessed = PreProcess(text);
+    		const std::string source = AddDefines(preprocessed, shaderDefines);
     		sources[shaderType] = source;
     	}
     	m_RendererID = Compile(sources);
     	FindMaterialUniforms();
+    	FindTransformUniforms();
     }
 
     Shader::~Shader()
@@ -237,6 +253,12 @@ namespace OpenGraphics
     			m_MaterialProperties.push_back({name, propertyName, propertyType});
     		}
     	}
+    }
+
+    void Shader::FindTransformUniforms()
+	{
+    	for (const std::string& name : {"u_Model", "u_ModelView", "u_ModelViewProj", "u_Normal", "u_NormalView", "u_NormalViewProj"})
+    		m_HasLooseTransform |= GetUniformLocation(name) != -1;
     }
 
     GLint Shader::GetUniformLocation(const std::string& name) const

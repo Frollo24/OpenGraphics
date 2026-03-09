@@ -40,6 +40,7 @@ namespace OpenGraphics
 
     private:
         void PrepareTransform(const Transform& transform) const;
+        void PrepareLooseTransform(const Transform& transform) const;
         void PrepareMaterial(const Material& material) const;
 
     private:

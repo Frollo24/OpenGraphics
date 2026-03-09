@@ -44,6 +44,11 @@ namespace OpenGraphics
         const std::array<std::string, static_cast<int>(ShadingModel::COUNT)> modelShaderNames = {
             "BlinnPhong", "DisneyEpicPBR", "DisneyBeckmannPBR", "GoogleFilamentPBR"
         };
+
+        std::vector<ShaderDefine> modelShaderDefines;
+        if constexpr (constexpr bool USE_LOOSE_TRANSFORM = false)
+            modelShaderDefines.emplace_back("LOOSE_TRANSFORM");
+
         for (size_t i = 0; i < modelShaderNames.size(); i++)
         {
             ShaderSpecs modelVertexShader{};
@@ -52,7 +57,7 @@ namespace OpenGraphics
             ShaderSpecs modelFragmentShader{};
             modelFragmentShader.Filepath = "assets/shaders/" + modelShaderNames[i] + ".frag";
             modelFragmentShader.Type = ShaderType::Fragment;
-            const Ref<Shader> modelShader = new Shader({modelVertexShader, modelFragmentShader});
+            const Ref<Shader> modelShader = new Shader({modelVertexShader, modelFragmentShader}, modelShaderDefines);
             PipelineState modelPipelineState{};
             s_ModelPipelines[i] = new Pipeline(modelPipelineState, modelShader);
         }

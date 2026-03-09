@@ -185,19 +185,14 @@ namespace OpenGraphics
             if (const Material* material = model.GetMaterial(mesh.GetMaterialIndex()).Get();
                 material != preparedMaterial)
             {
-                // NOTE: kept on purpose, along with preparedPipeline. The shaders which have loose matrices, instead of
-                // TransformData, will need them again every time the pipeline changes
-#if 0
                 if (const Pipeline* pipeline = &GetMaterialPipeline(*material); pipeline != preparedPipeline)
                 {
                     SetPipeline(*pipeline);
-                    // Every time the pipeline changes, the new shader needs them again
-                    PrepareTransform(transform);
+                    // Every time the pipeline changes, the new shader needs the loose uniforms again
+                    PrepareLooseTransform(transform);
                     preparedPipeline = pipeline;
                 }
-#endif
 
-                SetPipeline(GetMaterialPipeline(*material));
                 PrepareMaterial(*material);
                 preparedMaterial = material;
             }
@@ -210,6 +205,7 @@ namespace OpenGraphics
     {
         SetPipeline(GetMaterialPipeline(material));
         PrepareTransform(transform);
+        PrepareLooseTransform(transform);
         PrepareMaterial(material);
         mesh.Render();
     }
@@ -241,10 +237,29 @@ namespace OpenGraphics
         transformData.NormalViewProj = normalViewProj;
 
         RenderingData::GetUniformBuffer(UBOBindingIndex::TransformData).SetData(0, sizeof(TransformData), &transformData);
-        return;
+    }
 
-        // TODO: move the lines below to their own function, for the shaders which have loose matrices. It must be
-        // called after SetPipeline, because those uniforms belong to each shader
+    void SceneRenderer::PrepareLooseTransform(const Transform& transform) const
+    {
+        if (!m_SelectedShader->HasLooseTransform())
+            return;
+
+        Matrix4x4 model = transform.GetModelMatrix();
+        Matrix4x4 view = m_SelectedCamera->GetView();
+        const Matrix4x4 proj = m_SelectedCamera->GetProjection();
+
+        if (m_IsLeftHanded)
+        {
+            model.Scale(Vector3D(1, 1, -1));
+            view.Scale(Vector3D(1, 1, -1));
+        }
+
+        const Matrix4x4 modelView = view * model;
+        const Matrix4x4 modelViewProj = proj * view * model;
+        const Matrix4x4 normal = model.Inverse().Transpose();
+        const Matrix4x4 normalView = modelView.Inverse().Transpose();
+        const Matrix4x4 normalViewProj = modelViewProj.Inverse().Transpose();
+
         m_SelectedShader->SetMat4("u_Model", model);
         m_SelectedShader->SetMat4("u_ModelView", modelView);
         m_SelectedShader->SetMat4("u_ModelViewProj", modelViewProj);
