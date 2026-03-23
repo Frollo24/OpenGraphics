@@ -12,6 +12,7 @@
 #include <fstream>
 #include <format>
 
+#include <algorithm>
 #include <cassert>
 #include <ctime>
 #include <cstdlib>

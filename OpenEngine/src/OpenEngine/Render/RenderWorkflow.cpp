@@ -26,6 +26,8 @@ namespace OpenGraphics
         for (const auto scene = m_SceneRenderer->GetScene();
             const auto& gameObject : scene->GetGameObjects())
             gameObject->OnRender();
+
+        // TODO: flush the Opaque queue here, before the skybox, once there are several types of queues
     }
 
     void RenderWorkflow::DrawSkybox(const RenderCamera& camera) const

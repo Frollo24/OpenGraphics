@@ -95,7 +95,8 @@ namespace OpenGraphics
 
         m_RenderFramebuffer = renderFramebuffer;
 
-        // TODO: select whether to start direct rendering of recorded rendering (i.e. implement a render queue)
+        // Recorded rendering groups the meshes of each camera by pipeline and material (see FlushRenderQueue), and
+        // direct rendering draws each model immediately
         m_RecordedRendering = recordedRendering;
 
         const LightsData lightsData = GetLightsData();
@@ -142,6 +143,11 @@ namespace OpenGraphics
 
     void SceneRenderer::EndCamera()
     {
+        // NOTE: there is only one queue for now, and it is drawn here, after the skybox and the gizmos (the depth test
+        // keeps the image right). With several types of queues (Background, Opaque, Transparent, Overlay...), each one
+        // will be flushed at its own moment of the camera, and this flush will draw the ones which are left
+        FlushRenderQueue();
+
         m_SelectedCamera = nullptr;
     }
 
@@ -157,7 +163,7 @@ namespace OpenGraphics
 
         if (m_RecordedRendering)
         {
-            // TODO: submit commands if recorded rendering was started
+            // TODO: flush here only the types of queues which don't depend on a camera (e.g. screen space UI).
         }
 
         if (m_RenderFramebuffer)
@@ -175,6 +181,63 @@ namespace OpenGraphics
     }
 
     void SceneRenderer::DrawModel(const Model& model, const Transform& transform)
+    {
+        if (m_RecordedRendering)
+            SubmitModel(model, transform);
+        else
+            DrawModelImmediate(model, transform);
+    }
+
+    void SceneRenderer::DrawMesh(const Mesh& mesh, const Transform& transform, const Material& material)
+    {
+        if (m_RecordedRendering)
+            SubmitMesh(mesh, transform, material);
+        else
+            DrawMeshImmediate(mesh, transform, material);
+    }
+
+    void SceneRenderer::FlushRenderQueue()
+    {
+        m_RenderQueue.Sort();
+
+        const Pipeline* preparedPipeline = nullptr;
+        const Material* preparedMaterial = nullptr;
+        const Transform* preparedTransform = nullptr;
+
+        for (const RenderSubmission& submission : m_RenderQueue.GetSubmissions())
+        {
+            const bool pipelineChanged = submission.ObjectPipeline != preparedPipeline;
+            const bool materialChanged = submission.ObjectMaterial != preparedMaterial;
+            const bool transformChanged = submission.ObjectTransform != preparedTransform;
+
+            if (pipelineChanged)
+            {
+                SetPipeline(*submission.ObjectPipeline);
+                preparedPipeline = submission.ObjectPipeline;
+            }
+
+            if (pipelineChanged || materialChanged)
+            {
+                PrepareMaterial(*submission.ObjectMaterial);
+                preparedMaterial = submission.ObjectMaterial;
+            }
+
+            if (transformChanged)
+            {
+                PrepareTransform(*submission.ObjectTransform);
+                preparedTransform = submission.ObjectTransform;
+            }
+
+            if (pipelineChanged || transformChanged)
+                PrepareLooseTransform(*submission.ObjectTransform);
+
+            submission.ObjectMesh->Render();
+        }
+
+        m_RenderQueue.Clear();
+    }
+
+    void SceneRenderer::DrawModelImmediate(const Model& model, const Transform& transform)
     {
         PrepareTransform(transform);
 
@@ -201,13 +264,25 @@ namespace OpenGraphics
         }
     }
 
-    void SceneRenderer::DrawMesh(const Mesh& mesh, const Transform& transform, const Material& material)
+    void SceneRenderer::DrawMeshImmediate(const Mesh& mesh, const Transform& transform, const Material& material)
     {
         SetPipeline(GetMaterialPipeline(material));
         PrepareTransform(transform);
         PrepareLooseTransform(transform);
         PrepareMaterial(material);
         mesh.Render();
+    }
+
+    void SceneRenderer::SubmitModel(const Model& model, const Transform& transform)
+    {
+        for (const auto& mesh : model.GetMeshes())
+            SubmitMesh(mesh, transform, *model.GetMaterial(mesh.GetMaterialIndex()));
+    }
+
+    void SceneRenderer::SubmitMesh(const Mesh& mesh, const Transform& transform, const Material& material)
+    {
+        OG_ASSERT(m_SelectedCamera != nullptr, "Meshes can only be drawn between BeginCamera and EndCamera");
+        m_RenderQueue.Submit({&GetMaterialPipeline(material), &material, &transform, &mesh});
     }
 
     void SceneRenderer::PrepareTransform(const Transform& transform) const
