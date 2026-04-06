@@ -40,6 +40,36 @@ namespace OpenGraphics
         TextureProperty{aiTextureType_CLEARCOAT,         "_ClearcoatTexture"},
         TextureProperty{aiTextureType_TRANSMISSION,      "_TransmissionTexture"},
     };
+    
+    // Handedness of the tangent of each vertex: -1 in the triangles with mirrored texture coordinates, otherwise 1
+    // aiMesh::mBitangents can't be used for this. The ones calculated by Assimp point to -V, but the ones that come
+    // from the tangents of a glTF file point to +V
+    static std::vector<float> CalculateTangentSigns(const aiMesh* mesh)
+    {
+        std::vector<float> tangentSigns(mesh->mNumVertices, 1.0f);
+        if (!mesh->mTextureCoords[0])
+            return tangentSigns;
+
+        for (uint32_t i = 0; i < mesh->mNumFaces; i++)
+        {
+            const aiFace& face = mesh->mFaces[i];
+            if (face.mNumIndices != 3)
+                continue;
+
+            const aiVector3D& texCoord = mesh->mTextureCoords[0][face.mIndices[0]];
+            const aiVector3D edge1 = mesh->mTextureCoords[0][face.mIndices[1]] - texCoord;
+            const aiVector3D edge2 = mesh->mTextureCoords[0][face.mIndices[2]] - texCoord;
+
+            // The triangle is counterclockwise in the mesh, so it is mirrored if it is clockwise in the texture
+            if (edge1.x * edge2.y - edge1.y * edge2.x < 0.0f)
+            {
+                for (uint32_t j = 0; j < face.mNumIndices; j++)
+                    tangentSigns[face.mIndices[j]] = -1.0f;
+            }
+        }
+
+        return tangentSigns;
+    }
 
     Mesh::Mesh(const std::vector<Vertex> &vertices, const std::vector<uint32_t> &indices, const Material& material, const uint32_t materialIndex)
         : m_Vertices(vertices), m_Indices(indices), m_Material(material), m_MaterialIndex(materialIndex),
@@ -96,6 +126,7 @@ namespace OpenGraphics
     {
         std::vector<Vertex> vertices;
         std::vector<uint32_t> indices;
+        const std::vector<float> tangentSigns = CalculateTangentSigns(mesh);
 
         for (int i = 0; i < mesh->mNumVertices; i++) {
             Vertex vertex;
@@ -114,10 +145,11 @@ namespace OpenGraphics
 
             if (mesh->mTangents)
             {
-                Vector3D tangent;
+                Vector4D tangent;
                 tangent.x = mesh->mTangents[i].x;
                 tangent.y = mesh->mTangents[i].y;
                 tangent.z = mesh->mTangents[i].z;
+                tangent.w = tangentSigns[i];
                 vertex.Tangent = tangent;
 
                 Vector3D bitangent;

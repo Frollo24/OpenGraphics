@@ -26,6 +26,11 @@ uniform mat4 u_InverseModelViewProj;
 uniform mat4 u_InverseView;
 uniform mat4 u_InverseViewProj;
 
+// -1 if the model matrix mirrors the object (an odd number of negative scales, or a left-handed scene), otherwise 1
+float GetModelMirrorSign() {
+    return determinant(mat3(u_Model)) < 0.0 ? -1.0 : 1.0;
+}
+
 struct VertexPositionInputs {
     vec3 positionWorldSpace;
     vec3 positionViewSpace;
@@ -40,13 +45,11 @@ VertexPositionInputs GetVertexPositionInputs(vec3 positionObjectSpace) {
     posInputs.positionClipSpace = u_ModelViewProj * vec4(positionObjectSpace, 1.0);
 
     vec4 ndc = posInputs.positionClipSpace * 0.5;
-    // x = 1 or -1 (-1 if projection is flipped)
-    // y = near plane
-    // z = far plane
-    // w = 1/far plane
-    // float4 _ProjectionParams;
-    float projectionParam = 1.0;  // TODO: get projection parameters
-    posInputs.positionNDC.xy = vec2(ndc.x, ndc.y * projectionParam) + ndc.w;
+
+    // NOTE: for other graphics APIs. If their textures start at the top, projectionDirectionY must be -1, and z / w may
+    // go from 0 to 1 instead of -1 to 1. Both depend on the API, not on the camera
+    float projectionDirectionY = u_ProjectionParams.x;
+    posInputs.positionNDC.xy = vec2(ndc.x, ndc.y * projectionDirectionY) + ndc.w;
     posInputs.positionNDC.zw = posInputs.positionClipSpace.zw;
 
     return posInputs;
@@ -68,9 +71,9 @@ VertexNormalInputs GetVertexNormalInputs(vec3 normalObjectSpace) {
 
 VertexNormalInputs GetVertexNormalInputs(vec3 normalObjectSpace, vec4 tangentObjectSpace) {
     VertexNormalInputs tbn;
-    float sign = 1.0;  // TODO: calculate sign based on tangent handedness
-    tbn.normalWorldSpace = (u_Normal * vec4(normalObjectSpace, 0.0)).xyz;
-    tbn.tangentWorldSpace = (u_Model * vec4(tangentObjectSpace.xyz, 0.0)).xyz;
+    float sign = tangentObjectSpace.w * GetModelMirrorSign();
+    tbn.normalWorldSpace = normalize((u_Normal * vec4(normalObjectSpace, 0.0)).xyz);
+    tbn.tangentWorldSpace = normalize((u_Model * vec4(tangentObjectSpace.xyz, 0.0)).xyz);
     tbn.bitangentWorldSpace = cross(tbn.normalWorldSpace, tbn.tangentWorldSpace) * sign;
     return tbn;
 }

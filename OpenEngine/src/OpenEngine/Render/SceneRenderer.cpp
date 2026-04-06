@@ -132,6 +132,21 @@ namespace OpenGraphics
         }
         cameraData.ViewProjection = cameraData.Projection * cameraData.View;
 
+        // Vertical direction of the rendered textures
+        cameraData.ProjectionParameters.x = 1.0f;
+
+        // Near & far plane, with a clip space depth from -1 to 1
+        const float depthScale = cameraData.Projection.columns[2].z;
+        const float depthOffset = cameraData.Projection.columns[3].z;
+        const bool isOrthographic = cameraData.Projection.columns[2].w == 0.0f;
+        const float nearPlane = isOrthographic ? (depthOffset + 1.0f) / depthScale : depthOffset / (depthScale - 1.0f);
+        const float farPlane = isOrthographic ? (depthOffset - 1.0f) / depthScale : depthOffset / (depthScale + 1.0f);
+        cameraData.ProjectionParameters.y = nearPlane;
+        cameraData.ProjectionParameters.z = farPlane;
+
+        // Inverse of far plane
+        cameraData.ProjectionParameters.w = 1 / farPlane;
+
         Buffer& cameraDataBuffer = RenderingData::GetUniformBuffer(UBOBindingIndex::CameraData);
         cameraDataBuffer.SetData(0, sizeof(CameraData), &cameraData);
         RenderCommand::BindUniformBuffer(&cameraDataBuffer, static_cast<uint32_t>(UBOBindingIndex::CameraData));

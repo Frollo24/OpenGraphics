@@ -2,6 +2,7 @@
 
 #include "OpenEngine/Math/Vector2D.h"
 #include "OpenEngine/Math/Vector3D.h"
+#include "OpenEngine/Math/Vector4D.h"
 #include "OpenEngine/Math/Matrix4x4.h"
 #include "OpenEngine/Math/Color.h"
 
@@ -14,7 +15,7 @@ namespace OpenGraphics
     {
         Vector3D Position;
         Vector3D Normal = Vector3D(0, 0, 1);
-        Vector3D Tangent = Vector3D(1, 0, 0);
+        Vector4D Tangent = Vector4D(1, 0, 0, 1); // w is -1 if the texture is mirrored, otherwise 1
         Vector3D Bitangent = Vector3D(0, 1, 0);
         Vector2D TexCoord = Vector2D(0, 0);
     };
@@ -62,6 +63,12 @@ namespace OpenGraphics
         Matrix4x4 View = Matrix4x4::identity;
         Matrix4x4 Projection = Matrix4x4::identity;
         Matrix4x4 ViewProjection = Matrix4x4::identity;
+
+        // x = 1 or -1 (-1 if projection is flipped)
+        // y = near plane
+        // z = far plane
+        // w = 1/far plane
+        Vector4D ProjectionParameters = Vector4D::zero;
         Vector3D Position;
         float _futureUse = 0.0f;
     };
@@ -82,7 +89,7 @@ namespace OpenGraphics
         return VertexAttribBinding{
             {ShaderDataType::Float3, "a_Position"},
             {ShaderDataType::Float3, "a_Normal"},
-            {ShaderDataType::Float3, "a_Tangent"},
+            {ShaderDataType::Float4, "a_Tangent"},
             {ShaderDataType::Float3, "a_Bitangent"},
             {ShaderDataType::Float2, "a_TexCoord"},
         };
