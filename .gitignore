@@ -39,4 +39,4 @@ build/
 *.app
 
 # Sandbox assets (.obj files here correspond to Wavefront OBJ models)
-!Sandbox/assets/models/*.obj
+!Sandbox/assets/models/**/*.obj

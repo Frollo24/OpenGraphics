@@ -32,8 +32,8 @@ void main() {
 
     DisneyBeckmannSurfaceData beckmannData;
     beckmannData.baseColor = texture(u_BaseColorTexture, v_TexCoord) * u_Material.baseColor;
-    beckmannData.metallic = texture(u_MetallicTexture, v_TexCoord).r * u_Material.metallic;
-    beckmannData.roughness = texture(u_RoughnessTexture, v_TexCoord).r * u_Material.roughness;
+    beckmannData.metallic = texture(u_MetallicTexture, v_TexCoord).b * u_Material.metallic;
+    beckmannData.roughness = texture(u_RoughnessTexture, v_TexCoord).g * u_Material.roughness;
 
     vec3 finalColor = vec3(0.0);
     finalColor += AmbientDisneyBeckmann(beckmannData);

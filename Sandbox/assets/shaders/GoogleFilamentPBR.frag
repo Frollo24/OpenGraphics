@@ -32,8 +32,8 @@ void main() {
 
     GoogleFilamentSurfaceData googleData;
     googleData.baseColor = texture(u_BaseColorTexture, v_TexCoord) * u_Material.baseColor;
-    googleData.metallic = texture(u_MetallicTexture, v_TexCoord).r * u_Material.metallic;
-    googleData.roughness = texture(u_RoughnessTexture, v_TexCoord).r * u_Material.roughness;
+    googleData.metallic = texture(u_MetallicTexture, v_TexCoord).b * u_Material.metallic;
+    googleData.roughness = texture(u_RoughnessTexture, v_TexCoord).g * u_Material.roughness;
 
     vec3 finalColor = vec3(0.0);
     finalColor += AmbientGoogleFilament(googleData);
