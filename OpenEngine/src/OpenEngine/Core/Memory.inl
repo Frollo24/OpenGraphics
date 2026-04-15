@@ -66,11 +66,8 @@ namespace OpenGraphics
             }
             else
             {
-                std::destroy_at(m_RefCount);
-                std::memset(m_RefCount, 0, sizeof(decltype(m_RefCount)));
-                m_RefCount = nullptr;
                 std::destroy_at(m_Pointer);
-                std::memset(m_Pointer, 0, sizeof(decltype(m_Pointer)));
+                std::memset(m_Pointer, 0, sizeof(T));
                 m_Pointer = nullptr;
             }
         }
@@ -79,6 +76,8 @@ namespace OpenGraphics
     template<typename T>
     void Ref<T>::Update() const
     {
+        if (!m_RefCount) return;
+
         if (const auto& refCountPtr = static_cast<RefCountPtr<T>*>(m_RefCount);
             refCountPtr->m_Pointer != m_Pointer)
             m_Pointer = refCountPtr->m_Pointer;
@@ -101,7 +100,7 @@ namespace OpenGraphics
         for (size_t i = 0; i < N; i++)
         {
             const auto& memoryDir = m_MemoryBlock.At(i);
-            m_RefCounts[i] = RefCountPtr<T>(memoryDir);
+            std::construct_at(m_RefCounts.At(i), memoryDir);
         }
     }
 
@@ -177,7 +176,7 @@ namespace OpenGraphics
     template<typename T, typename... Args>
     constexpr Ref<T> CreateRef(Args&&... args)
     {
-        const auto refCount = new RefCountPtr<T>(std::forward<Args>(args)...);
+        const auto refCount = new RefCountPtr<T>(new T(std::forward<Args>(args)...));
         return Ref<T>(refCount->m_Pointer, refCount);
     }
 }

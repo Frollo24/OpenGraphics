@@ -42,6 +42,9 @@ namespace OpenGraphics
 
     struct RefCountBase
     {
+    public:
+        virtual ~RefCountBase() = default;
+
     protected:
         inline void Increase() { ++m_RefCount; }
         inline void Decrease() { --m_RefCount; }
@@ -68,7 +71,7 @@ namespace OpenGraphics
         RefCountPtr(T* pointer) : m_Pointer(pointer) {}
         template <typename... Args>
         RefCountPtr(Args&&... args) : m_Pointer(new T(std::forward<Args>(args)...)) {}
-        ~RefCountPtr() = default;
+        ~RefCountPtr() override = default;
 
     private:
         T* m_Pointer = nullptr;
@@ -121,10 +124,14 @@ namespace OpenGraphics
 
         Ref& operator=(const Ref& other)
         {
+            if (this == &other)
+                return *this;
+
+            const Ref copy = other;  // other may belong to the object released below
             DecreaseRefCount();
-            m_Pointer = other.m_Pointer;
-            m_RefCount = other.m_RefCount;
-            m_OwnsRefCount = other.m_OwnsRefCount;
+            m_Pointer = copy.m_Pointer;
+            m_RefCount = copy.m_RefCount;
+            m_OwnsRefCount = copy.m_OwnsRefCount;
             IncreaseRefCount();
             return *this;
         }
