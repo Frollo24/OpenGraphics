@@ -20,6 +20,7 @@ struct Material {
     float metallic;
     float roughness;
     float occlusionStrength;
+    float reflectance;
     vec4 emissiveColor;
 };
 
@@ -39,6 +40,7 @@ void main() {
     beckmannData.metallic = texture(u_MetallicTexture, v_TexCoord).b * u_Material.metallic;
     beckmannData.roughness = texture(u_RoughnessTexture, v_TexCoord).g * u_Material.roughness;
     beckmannData.occlusion = mix(1.0, texture(u_OcclusionTexture, v_TexCoord).r, u_Material.occlusionStrength);
+    beckmannData.reflectance = u_Material.reflectance;
     beckmannData.emissiveColor = texture(u_EmissiveTexture, v_TexCoord).rgb * u_Material.emissiveColor.rgb;
     beckmannData.emissiveIntensity = u_Material.emissiveColor.w;
 

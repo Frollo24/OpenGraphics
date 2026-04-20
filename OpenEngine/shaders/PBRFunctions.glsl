@@ -127,6 +127,14 @@ float VisibilitySmithGGXCorrelated(float NdotV, float NdotL, float roughness) {
 // FRESNEL APPROXIMATION FUNCTIONS
 // ============================================================
 
+// Color reflected when the surface is seen from the front, F0
+vec3 GetBaseReflectivity(vec3 baseColor, float metallic, float reflectance) {
+    // Lagarde and de Rousiers 2014, "Moving Frostbite to Physically Based Rendering"
+    // A reflectance of 0.5 gives the usual 4% of the dielectrics. Metals don't use it, they reflect their base color
+    float dielectricF0 = 0.16 * reflectance * reflectance;
+    return mix(vec3(dielectricF0), baseColor, metallic);
+}
+
 // Fresnel Schlick where f90 = 1
 vec3 FresnelSchlick(float u, vec3 F0) {
     return F0 + (1.0 - F0) * pow(1.0 - u, 5.0);

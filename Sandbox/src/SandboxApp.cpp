@@ -79,6 +79,7 @@ public:
         sphereMaterial->SetColor("_EmissiveColor", Color::black);
         sphereMaterial->SetFloat("_Metallic", 0.0f);
         sphereMaterial->SetFloat("_Roughness", 0.25f);
+        sphereMaterial->SetFloat("_Reflectance", 1.0f);
         Logger::Debug("{} shininess: {}", sphereMaterial->Name, sphereMaterial->GetFloat("_Shininess"));
         sphereRenderComponent->SetModel(sphereModel);
 

@@ -2,7 +2,6 @@
 
 #include "PBRFunctions.glsl"
 
-// TODO: expand
 struct GoogleFilamentSurfaceData {
     vec4 baseColor;
     float metallic;
@@ -27,7 +26,7 @@ vec3 LightGoogleFilamentWorld(Light light, GoogleFilamentSurfaceData surface, ve
     float perceptualRoughness = max(0.04, surface.roughness); // Preserve specular highlights
 
     float roughness = perceptualRoughness * perceptualRoughness;
-    vec3 F0 = mix(vec3(0.04), baseColor.rgb, metallic);
+    vec3 F0 = GetBaseReflectivity(baseColor, metallic, surface.reflectance);
 
     // Lighting vectors
     vec3 L = normalize(light.direction);

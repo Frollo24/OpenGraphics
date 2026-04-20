@@ -30,12 +30,23 @@ namespace OpenGraphics
         std::string Value;
     };
 
+    // std::monostate means that there is no value, which is read as zero
+    using ShaderPropertyValue = std::variant<std::monostate, bool, int, float>;
+
+    template<typename T>
+    T GetValueOrZero(const ShaderPropertyValue& propertyValue)
+    {
+        const T* value = std::get_if<T>(&propertyValue);
+        return value ? *value : T{};
+    }
+
     // Member of the "u_Material" uniform, and the material property which gives its value
     struct ShaderProperty
     {
         std::string UniformName;  // Corresponds to (e.g.) u_Material.specularColor
         std::string PropertyName; // Corresponds to (e.g.) _SpecularColor
         ShaderDataType Type = ShaderDataType::None;
+        ShaderPropertyValue DefaultValue = {};
     };
 
     struct ShaderTexture

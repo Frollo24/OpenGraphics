@@ -20,6 +20,7 @@ struct Material {
     float metallic;
     float roughness;
     float occlusionStrength;
+    float reflectance;
     vec4 emissiveColor;
 };
 
@@ -39,6 +40,7 @@ void main() {
     googleData.metallic = texture(u_MetallicTexture, v_TexCoord).b * u_Material.metallic;
     googleData.roughness = texture(u_RoughnessTexture, v_TexCoord).g * u_Material.roughness;
     googleData.occlusion = mix(1.0, texture(u_OcclusionTexture, v_TexCoord).r, u_Material.occlusionStrength);
+    googleData.reflectance = u_Material.reflectance;
     googleData.emissiveColor = texture(u_EmissiveTexture, v_TexCoord).rgb * u_Material.emissiveColor.rgb;
     googleData.emissiveIntensity = u_Material.emissiveColor.w;
 

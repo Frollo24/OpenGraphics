@@ -211,18 +211,21 @@ namespace OpenGraphics
         {
             case aiShadingMode_PBR_BRDF: {
                 aiColor3D baseColor (0.f,0.f,0.f), emissiveColor (0.f, 0.f, 0.f);
-                float metallic = 0.0f, roughness = 0.5f, occlusionStrength = 1.0f, emissiveIntensity = 1.0f;
+                float metallic = 0.0f, roughness = 0.5f, occlusionStrength = 1.0f, emissiveIntensity = 1.0f, ior = 1.5f;
                 material->Get(AI_MATKEY_BASE_COLOR, baseColor);
                 material->Get(AI_MATKEY_METALLIC_FACTOR, metallic);
                 material->Get(AI_MATKEY_ROUGHNESS_FACTOR, roughness);
                 material->Get(AI_MATKEY_GLTF_TEXTURE_STRENGTH(aiTextureType_LIGHTMAP, 0), occlusionStrength);
                 material->Get(AI_MATKEY_COLOR_EMISSIVE, emissiveColor);
                 material->Get(AI_MATKEY_EMISSIVE_INTENSITY, emissiveIntensity);
+                material->Get(AI_MATKEY_REFRACTI, ior);
                 modelMaterial.RenderPipeline = &RenderingData::GetPipeline(ShadingModel::DisneyBeckmann);
                 modelMaterial.MainColor = Color(baseColor.r, baseColor.g, baseColor.b);
                 modelMaterial.SetFloat("_Metallic", metallic);
                 modelMaterial.SetFloat("_Roughness", roughness);
                 modelMaterial.SetFloat("_OcclusionStrength", occlusionStrength);
+                // The value that gives the same F0 as the index of refraction: 0.16 * reflectance^2 = ((ior - 1) / (ior + 1))^2
+                modelMaterial.SetFloat("_Reflectance", std::abs(ior - 1.0f) / (0.4f * (ior + 1.0f)));
                 modelMaterial.SetColor("_EmissiveColor", Color(emissiveColor.r, emissiveColor.g, emissiveColor.b, emissiveIntensity));
                 break;
             }

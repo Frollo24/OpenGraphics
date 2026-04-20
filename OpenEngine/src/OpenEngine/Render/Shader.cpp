@@ -48,6 +48,13 @@ namespace OpenGraphics
 	    }
     }
 
+	static ShaderPropertyValue GetDefaultPropertyValue(const std::string& propertyName)
+    {
+	    if (propertyName == "_Reflectance") return 0.5f;
+
+    	return {};
+    }
+
 	static std::string ReadFile(const std::string& filepath)
 	{
 		std::string result;
@@ -250,7 +257,7 @@ namespace OpenGraphics
 				// u_Material.specularColor -> _SpecularColor
 				std::string propertyName = "_" + name.substr(MATERIAL_PREFIX.size());
     			propertyName[1] = static_cast<char>(std::toupper(propertyName[1]));
-    			m_MaterialProperties.push_back({name, propertyName, propertyType});
+    			m_MaterialProperties.push_back({name, propertyName, propertyType, GetDefaultPropertyValue(propertyName)});
     		}
     	}
     }

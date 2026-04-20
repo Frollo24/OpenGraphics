@@ -360,14 +360,15 @@ namespace OpenGraphics
 
     void SceneRenderer::PrepareMaterial(const Material& material) const
     {
-        for (const auto& [uniformName, propertyName, type] : m_SelectedShader->GetMaterialProperties())
+        for (const auto& [uniformName, propertyName, type, defaultValue] : m_SelectedShader->GetMaterialProperties())
         {
-            // NOTE: a property that the material doesn't have is uploaded as zero. If it was skipped, the shader
-            // would keep the value of the last material that used it
+            // NOTE: a property that the material doesn't have is uploaded with its default value. If it was skipped, the
+            // shader would keep the value of the last material that used it
             switch (type)
             {
                 case ShaderDataType::Float:
-                    m_SelectedShader->SetFloat(uniformName, material.GetFloat(propertyName));
+                    m_SelectedShader->SetFloat(uniformName,
+                        material.Properties.contains(propertyName) ? material.GetFloat(propertyName) : GetValueOrZero<float>(defaultValue));
                     break;
                 case ShaderDataType::Float4:
                     if (const auto property = material.Properties.find(propertyName);
