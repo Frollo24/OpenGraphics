@@ -7,9 +7,11 @@ layout(location = 3) in mat3 v_TBN;
 layout(location = 0) out vec4 o_Color;
 
 layout(binding = 0) uniform sampler2D u_BaseColorTexture;
-layout(binding = 1) uniform sampler2D u_MetallicTexture;
-layout(binding = 2) uniform sampler2D u_RoughnessTexture;
-layout(binding = 3) uniform sampler2D u_NormalTexture;
+layout(binding = 1) uniform sampler2D u_NormalTexture;
+layout(binding = 2) uniform sampler2D u_MetallicTexture;
+layout(binding = 3) uniform sampler2D u_RoughnessTexture;
+layout(binding = 4) uniform sampler2D u_OcclusionTexture;
+layout(binding = 5) uniform sampler2D u_EmissiveTexture;
 
 uniform vec4 u_MainColor;
 
@@ -17,6 +19,8 @@ struct Material {
     vec4 baseColor;
     float metallic;
     float roughness;
+    float occlusionStrength;
+    vec4 emissiveColor;
 };
 
 uniform Material u_Material;
@@ -34,6 +38,9 @@ void main() {
     beckmannData.baseColor = texture(u_BaseColorTexture, v_TexCoord) * u_Material.baseColor;
     beckmannData.metallic = texture(u_MetallicTexture, v_TexCoord).b * u_Material.metallic;
     beckmannData.roughness = texture(u_RoughnessTexture, v_TexCoord).g * u_Material.roughness;
+    beckmannData.occlusion = mix(1.0, texture(u_OcclusionTexture, v_TexCoord).r, u_Material.occlusionStrength);
+    beckmannData.emissiveColor = texture(u_EmissiveTexture, v_TexCoord).rgb * u_Material.emissiveColor.rgb;
+    beckmannData.emissiveIntensity = u_Material.emissiveColor.w;
 
     vec3 finalColor = vec3(0.0);
     finalColor += AmbientDisneyBeckmann(beckmannData);

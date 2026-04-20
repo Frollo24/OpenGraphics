@@ -7,11 +7,15 @@ struct GoogleFilamentSurfaceData {
     vec4 baseColor;
     float metallic;
     float roughness;
+    float occlusion; // 1 = not occluded. It only affects the light of the environment
+    float reflectance;
+    vec3 emissiveColor;
+    float emissiveIntensity;
 };
 
 vec3 AmbientGoogleFilament(GoogleFilamentSurfaceData surface) {
     // Ambient component
-    return surface.baseColor.rgb * 0.01;
+    return surface.baseColor.rgb * 0.01 * surface.occlusion;
 }
 
 vec3 LightGoogleFilamentWorld(Light light, GoogleFilamentSurfaceData surface, vec3 worldViewDirection, vec3 worldNormal) {
@@ -116,6 +120,6 @@ vec3 SpotLightGoogleFilamentWorld(SpotLight spotLight, GoogleFilamentSurfaceData
 }
 
 vec3 EmissiveGoogleFilamentWorld(GoogleFilamentSurfaceData surface, vec3 worldPos) {
-    // TODO: implement
-    return vec3(0.0);
+    // Light that the surface gives off by itself, so it doesn't depend on the lights, the view or the occlusion
+    return surface.emissiveColor * surface.emissiveIntensity;
 }

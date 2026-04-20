@@ -6,11 +6,14 @@ struct DisneyEpicSurfaceData {
     vec4 baseColor;
     float metallic;
     float roughness;
+    float occlusion; // 1 = not occluded. It only affects the light of the environment
+    vec3 emissiveColor;
+    float emissiveIntensity;
 };
 
 vec3 AmbientDisneyEpic(DisneyEpicSurfaceData surface) {
     // Ambient component
-    return surface.baseColor.rgb * 0.01;
+    return surface.baseColor.rgb * 0.01 * surface.occlusion;
 }
 
 vec3 LightDisneyEpicWorld(Light light, DisneyEpicSurfaceData surface, vec3 worldViewDirection, vec3 worldNormal) {
@@ -114,6 +117,6 @@ vec3 SpotLightDisneyEpicWorld(SpotLight spotLight, DisneyEpicSurfaceData surface
 }
 
 vec3 EmissiveDisneyEpicWorld(DisneyEpicSurfaceData surface, vec3 worldPos) {
-    // TODO: implement
-    return vec3(0.0);
+    // Light that the surface gives off by itself, so it doesn't depend on the lights, the view or the occlusion
+    return surface.emissiveColor * surface.emissiveIntensity;
 }
