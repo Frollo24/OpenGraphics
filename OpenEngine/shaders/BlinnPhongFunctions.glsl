@@ -1,5 +1,7 @@
 #version 460 core
 
+#include "Environment.glsl"
+
 struct BlinnPhongSurfaceData {
     vec3 diffuse;
     vec3 specular;
@@ -94,6 +96,18 @@ vec3 SpotLightBlinnPhongWorld(SpotLight spotLight, BlinnPhongSurfaceData surface
     light.attenuation = distanceAttenuation * spotIntensityAttenuation;
 
     return LightBlinnPhongWorld(light, surface, worldViewDirection, worldNormal);
+}
+
+vec3 EnvironmentBlinnPhongWorld(BlinnPhongSurfaceData surface, vec3 worldPos, vec3 worldNormal)
+{
+    vec3 worldViewDirection = normalize(u_CameraPosition - worldPos);
+    vec3 reflectionVector = normalize(reflect(-worldViewDirection, worldNormal));
+
+    float perceptualRoughness = 1.0 - surface.glossiness;
+    vec3 envDiffColor = EnvironmentDiffuseReflectionSimple(worldNormal, reflectionVector, perceptualRoughness);
+    vec3 envSpecColor = EnvironmentSpecularReflectionSimple(reflectionVector, perceptualRoughness);
+
+    return surface.diffuse * envDiffColor + surface.specular * envSpecColor;
 }
 
 vec3 EmissiveBlinnPhongWorld(BlinnPhongSurfaceData surface, vec3 worldPos) {

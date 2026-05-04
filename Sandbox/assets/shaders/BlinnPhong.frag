@@ -46,6 +46,7 @@ void main() {
         finalColor += PointLightBlinnPhongWorld(u_PointLights[i], blinnPhongData, v_WorldPosition, normalWS);
     for (int i = 0; i < u_SpotLightCount; i++)
         finalColor += SpotLightBlinnPhongWorld(u_SpotLights[i], blinnPhongData, v_WorldPosition, normalWS);
+    finalColor += EnvironmentBlinnPhongWorld(blinnPhongData, v_WorldPosition, normalWS);
     finalColor += EmissiveBlinnPhongWorld(blinnPhongData, v_WorldPosition);
 
     // TODO: make the HDR to 0..1 range conversion into separate functions

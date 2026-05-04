@@ -75,11 +75,12 @@ public:
         auto& sphereMaterial = sphereModel->GetMaterial(0);
         sphereMaterial->RenderPipeline = &RenderingData::GetPipeline(ShadingModel::GoogleFilament);
         sphereMaterial->MainColor = Color(0.9f, 0.1f, 0.1f, 1.0f);
-        sphereMaterial->SetColor("_SpecularColor", Color::yellow);
+        // sphereMaterial->SetColor("_SpecularColor", Color::yellow);
         sphereMaterial->SetColor("_EmissiveColor", Color::black);
         sphereMaterial->SetFloat("_Metallic", 0.0f);
-        sphereMaterial->SetFloat("_Roughness", 0.25f);
+        sphereMaterial->SetFloat("_Roughness", 0.15f);
         sphereMaterial->SetFloat("_Reflectance", 1.0f);
+        sphereMaterial->SetFloat("_Shininess", 1024.0f);
         Logger::Debug("{} shininess: {}", sphereMaterial->Name, sphereMaterial->GetFloat("_Shininess"));
         sphereRenderComponent->SetModel(sphereModel);
 

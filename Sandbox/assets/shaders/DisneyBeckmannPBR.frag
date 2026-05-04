@@ -52,6 +52,7 @@ void main() {
         finalColor += PointLightDisneyBeckmannWorld(u_PointLights[i], beckmannData, v_WorldPosition, normalWS);
     for (int i = 0; i < u_SpotLightCount; i++)
         finalColor += SpotLightDisneyBeckmannWorld(u_SpotLights[i], beckmannData, v_WorldPosition, normalWS);
+    finalColor += EnvironmentDisneyBeckmannWorld(beckmannData, v_WorldPosition, normalWS);
     finalColor += EmissiveDisneyBeckmannWorld(beckmannData, v_WorldPosition);
 
     // TODO: make the HDR to 0..1 range conversion into separate functions

@@ -33,7 +33,6 @@ namespace OpenGraphics
     void RenderWorkflow::DrawSkybox(const RenderCamera& camera) const
     {
         m_SceneRenderer->SetPipeline(RenderingData::GetSkyboxPipeline());
-        RenderingData::GetSkyboxCubemapTexture()->BindTextureUnit(0);
 
         if (m_SceneRenderer->IsLeftHanded())
         {

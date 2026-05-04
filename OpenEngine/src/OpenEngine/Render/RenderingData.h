@@ -16,6 +16,13 @@ namespace OpenGraphics
         COUNT
     };
 
+    enum class TextureBindingIndex
+    {
+        Skybox = MAX_MATERIAL_TEXTURES,
+        PreintegratedFG,
+        COUNT
+    };
+
     enum class ShadingModel
     {
         BlinnPhong,
@@ -43,6 +50,7 @@ namespace OpenGraphics
         // Common textures
         static const Ref<Texture>& GetBlackTexture();
         static const Ref<Texture>& GetWhiteTexture();
+        static const Ref<Texture>& GetPreintegratedFGTexture();
 
         // NOTE: Some of these pipelines are dependent on the assigned gameobject
         // Pipelines

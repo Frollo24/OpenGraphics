@@ -103,6 +103,10 @@ namespace OpenGraphics
         Buffer& lightsDataBuffer = RenderingData::GetUniformBuffer(UBOBindingIndex::LightsData);
         lightsDataBuffer.SetData(0, sizeof(LightsData), &lightsData);
         RenderCommand::BindUniformBuffer(&lightsDataBuffer, static_cast<uint32_t>(UBOBindingIndex::LightsData));
+
+        // No material can use the units of the engine, so these textures stay bound for every camera and pipeline
+        RenderingData::GetSkyboxCubemapTexture()->BindTextureUnit(static_cast<uint32_t>(TextureBindingIndex::Skybox));
+        RenderingData::GetPreintegratedFGTexture()->BindTextureUnit(static_cast<uint32_t>(TextureBindingIndex::PreintegratedFG));
     }
 
     void SceneRenderer::SetPipeline(const Pipeline& pipeline)

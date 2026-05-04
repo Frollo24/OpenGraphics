@@ -21,6 +21,7 @@ namespace OpenGraphics
         Ref<Texture> WhiteTexture = nullptr;
         Ref<Texture> CheckerboardTexture = nullptr;
         Ref<Texture> ErrorCheckerboardTexture = nullptr;
+        Ref<Texture> PreintegratedFGTexture = nullptr;
     };
 
     static RenderingDataImpl* s_RenderingData = nullptr;
@@ -153,7 +154,7 @@ namespace OpenGraphics
         cubemapDesc.ImageType = ImageType::Cubemap;
         cubemapDesc.ImageExtent = { cubemapFaces[0].Width, cubemapFaces[0].Height, 1};
         cubemapDesc.ImageFormat = ImageFormat::RGB8;
-        cubemapDesc.FilterMode = TextureFilterMode::Nearest;
+        cubemapDesc.FilterMode = TextureFilterMode::Linear; // The rough reflections use the smallest mipmaps
         cubemapDesc.MipmapMode = TextureMipmapFilterMode::LinearMipmap;
         cubemapDesc.GenerateMipmaps = true;
         s_RenderingData->SkyboxCubemapTexture = CreateRef<Texture>(cubemapDesc);
@@ -216,6 +217,17 @@ namespace OpenGraphics
         s_RenderingData->CheckerboardTexture->SetData(checkerboardPixels.data());
         s_RenderingData->ErrorCheckerboardTexture->SetData(errorCheckerboardPixels.data());
 
+        // The image is flipped when it's loaded, so NdotV = 0 is the first row
+        const ImageData preintegratedFG = TextureImporter::LoadImage("assets/textures/PreintegratedFG.bmp");
+        TextureDescription preintegratedFGDesc = {};
+        preintegratedFGDesc.ImageExtent = { preintegratedFG.Width, preintegratedFG.Height, 1 };
+        preintegratedFGDesc.ImageFormat = preintegratedFG.Format;
+        preintegratedFGDesc.WrapMode = TextureWrapMode::ClampEdge; // The opposite sides have nothing in common
+        preintegratedFGDesc.GenerateMipmaps = false;
+        s_RenderingData->PreintegratedFGTexture = CreateRef<Texture>(preintegratedFGDesc);
+        s_RenderingData->PreintegratedFGTexture->SetData(preintegratedFG.Data);
+        TextureImporter::FreeImageData(preintegratedFG.Data);
+
         LoadPipelines();
     }
 
@@ -235,6 +247,7 @@ namespace OpenGraphics
         s_RenderingData->BlackTexture = nullptr;
         s_RenderingData->CheckerboardTexture = nullptr;
         s_RenderingData->ErrorCheckerboardTexture = nullptr;
+        s_RenderingData->PreintegratedFGTexture = nullptr;
 
         delete s_RenderingData;
         s_RenderingData = nullptr;
@@ -273,6 +286,11 @@ namespace OpenGraphics
     const Ref<Texture>& RenderingData::GetWhiteTexture()
     {
         return s_RenderingData->WhiteTexture;
+    }
+
+    const Ref<Texture>& RenderingData::GetPreintegratedFGTexture()
+    {
+        return s_RenderingData->PreintegratedFGTexture;
     }
 
     const Pipeline& RenderingData::GetPipeline(const ShadingModel& shadingModel)

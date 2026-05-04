@@ -4,6 +4,7 @@
 #include <glad/glad.h>
 #include <glm/gtc/type_ptr.hpp>
 
+#include "Common.h"
 #include "VertexArray.h"
 
 namespace OpenGraphics
@@ -242,6 +243,11 @@ namespace OpenGraphics
     		{
 				GLint textureUnit = 0;
     			glGetUniformiv(m_RendererID, GetUniformLocation(name), &textureUnit);
+
+    			// The textures of the engine are not properties of the material
+    			if (textureUnit >= MAX_MATERIAL_TEXTURES)
+    				continue;
+
     			// Removes the 'u' prefix, so u_SpecularTexture becomes _SpecularTexture
     			m_MaterialTextures.push_back({name.substr(1), static_cast<uint32_t>(textureUnit)});
     		}

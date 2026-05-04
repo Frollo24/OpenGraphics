@@ -116,6 +116,33 @@ vec3 SpotLightDisneyEpicWorld(SpotLight spotLight, DisneyEpicSurfaceData surface
     return LightDisneyEpicWorld(light, surface, worldViewDirection, worldNormal);
 }
 
+vec3 EnvironmentDisneyEpicWorld(DisneyEpicSurfaceData surface, vec3 worldPos, vec3 worldNormal)
+{
+    vec3 worldViewDirection = normalize(u_CameraPosition - worldPos);
+    vec3 reflectionVector = normalize(reflect(-worldViewDirection, worldNormal));
+
+    // Surface parameters
+    vec3 baseColor = surface.baseColor.rgb;
+    float metallic = surface.metallic;
+    float perceptualRoughness = max(0.04, surface.roughness); // Preserve specular highlights
+
+    float roughness = perceptualRoughness * perceptualRoughness;
+    vec3 F0 = mix(vec3(0.04), baseColor.rgb, metallic);
+
+    // Lighting vectors
+    vec3 V = normalize(worldViewDirection);
+    vec3 N = worldNormal;
+    float NdotV = max(dot(N, V), 0.0);
+
+    vec3 Ks = RadianceIBLIntegration(NdotV, perceptualRoughness, F0);
+    vec3 Kd = (1.0 - Ks) * (1.0 - metallic);
+
+    vec3 diffuse = Kd * baseColor * EnvironmentDiffuseIBLWorld(worldNormal);
+    vec3 specular = Ks * EnvironmentSpecularIBLWorld(perceptualRoughness, reflectionVector);
+
+    return diffuse * surface.occlusion + specular * GetSpecularOcclusion(NdotV, surface.occlusion, roughness);
+}
+
 vec3 EmissiveDisneyEpicWorld(DisneyEpicSurfaceData surface, vec3 worldPos) {
     // Light that the surface gives off by itself, so it doesn't depend on the lights, the view or the occlusion
     return surface.emissiveColor * surface.emissiveIntensity;
